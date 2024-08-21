@@ -23,10 +23,7 @@ export const CartContectProvider = ({children}) => {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                items: [
-                    {id: 1, quantity: 3},
-                    {id: 2, quantity: 1}
-                ]
+                items: fetchCartItems()
             })
         }).then(res => {
             if (res.ok) return res.json()
@@ -36,6 +33,19 @@ export const CartContectProvider = ({children}) => {
         }).catch(e => {
             console.error(e.error)
         })
+    }
+
+    const fetchCartItems = () => {
+        try {
+            const result = cart.map(item => ({
+                id: item.id,
+                amount: item.amount
+            }));
+            return result;
+        } catch (e) {
+            console.error(e)
+        }
+        
     }
 
     function addToCart(product) {
@@ -112,7 +122,7 @@ export const CartContectProvider = ({children}) => {
     }
     
     return (
-        <CartContext.Provider value={{addToCart, removeFromCart, subtractFromCart, incrementCartProduct, total, counter, cart, payment}}>
+        <CartContext.Provider value={{addToCart, removeFromCart, subtractFromCart, incrementCartProduct, total, counter, cart, payment, fetchCartItems}}>
             {children}
         </CartContext.Provider>
     )
