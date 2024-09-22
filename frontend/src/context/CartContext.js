@@ -1,8 +1,12 @@
-import { createContext, useState } from "react";
+import { createContext, useState, useContext } from "react";
+import { UserContext } from "./AuthContext";
 
 export const CartContext = createContext();
 
 export const CartContectProvider = ({children}) => {
+
+    const authCon = useContext(UserContext);
+    const { token } = authCon
 
     const [cart, setCart] = useState([]);
     const [total, setTotal] = useState(0);
@@ -20,7 +24,8 @@ export const CartContectProvider = ({children}) => {
         fetch("/create-checkout-session", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token,
             },
             body: JSON.stringify({
                 items: fetchCartItems()

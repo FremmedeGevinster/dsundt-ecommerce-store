@@ -48,7 +48,7 @@ function Navbar() {
                 <div className='text-[12px]'>{`Number of items: ${counter}`}</div>
                 <Link to="/cart">CART</Link>
             </div>
-            {user ? (user?.photoURL ? <Link to="/account"><img className='rounded-full h-[50px] w-[50px] border-[1px] border-gray-400' src={user?.photoURL}/></Link> : "") : <Link to="/signin">Login</Link>}
+            {user ? (user?.photoURL ? <Link to="/account"><img className='rounded-full h-[50px] w-[50px] border-[1px] border-gray-400' src={user?.photoURL}/></Link> : <Link to="/account">Account</Link>) : <Link to="/signin">Login</Link>}
         </div>
     </div>
   )
