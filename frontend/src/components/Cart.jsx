@@ -3,11 +3,9 @@ import { CartContext } from '../context/CartContext'
 import CartItem from './CartItem';
 
 function Cart() {
-
-    const [customCart, setCustomCart] = useState([]);
  
     const cartContext = useContext(CartContext);
-    const { cart, total, payment, fetchCartItems } = cartContext;
+    const { cart, total, payment } = cartContext;
 
   return (
     <div className='bg-gray-100 pb-24'>

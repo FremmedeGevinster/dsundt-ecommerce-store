@@ -1,5 +1,5 @@
 import React, { useState, useContext } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { UserContext } from '../context/AuthContext';
 
 function Signin() {
@@ -11,6 +11,8 @@ function Signin() {
   const { login, googleLogin } = AuthContext;
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const message = location.state?.message || "Welcome! Please sign in.";
 
   const handleGoogleLogin = async (event) => {
     event.preventDefault();
@@ -26,6 +28,7 @@ function Signin() {
   return (
     <div className='mx-auto w-full max-w-[800px] text-center'>
       <div>
+        <h2>{message}</h2>
         <h1 className='text-3xl font-bold'>Don´t have an account? <Link className='underline' to="/signup">Sign up</Link></h1>
         <div>
           <form className='flex flex-col gap-2 w-full'>

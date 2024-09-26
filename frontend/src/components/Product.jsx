@@ -22,12 +22,7 @@ function Product({object, fav, handleFav}) {
     }
 
     const handleCart = (object) => {
-        if (user) {
-            addToCart(object);
-        } else {
-            navigate("/signin");
-        }
-        
+        addToCart(object);
     }
 
   return (

@@ -9,16 +9,6 @@ const { JsonWebTokenError } = require("jsonwebtoken");
 
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY)
 
-// Test code - Useless
-router.get('/users', verifyToken, (req, res) => {
-    const userData = [
-        {title: "Title1"},
-        {title: "Title2"},
-        {title: "Title3"},
-    ]
-    res.send(userData);
-})
-
 // Handle user login
 router.post("/login", async (req, res) => {
 
@@ -31,7 +21,7 @@ router.post("/login", async (req, res) => {
 
     // Generate JWT using user credentials:
     console.log("ExpiresIN: " + process.env.JWT_Expiration);
-    const JTWToken = jwt.sign({ id: verifiedToken }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_Expiration});
+    const JTWToken = jwt.sign({ decodedToken: verifiedToken, userID: token}, process.env.JWT_SECRET, { expiresIn: process.env.JWT_Expiration});
     // Set the JWT in an HTTPOnly Cookie
     res.cookie("authToken", JTWToken, {
       httpOnly: true,
@@ -55,6 +45,24 @@ router.post("/logout", (req, res) => {
 });
 
 router.post("/create-checkout-session", verifyToken, createCheckoutSession);
+
+router.get('/check-auth', verifyToken, (req, res) => {
+  res.status(200).json({ message: 'User is authenticated' });
+});
+
+router.get("/userID", (req, res) => {
+  // Fetch token from cookies
+  const token = req.cookies.authToken;
+  if (!token) return res.status(401).json({ message: "No Token (router)"});
+  try {
+    // Verify jwt token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    return res.send({ userID: decoded.userID });
+} catch (error) {
+  console.error("Token verification failed:", error.message);
+  return res.status(403).json({ message: "Forbidden - Invalid Token" });
+}
+})
 
 
 module.exports = router

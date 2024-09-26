@@ -6,7 +6,7 @@ export const CartContext = createContext();
 export const CartContectProvider = ({children}) => {
 
     const authCon = useContext(UserContext);
-    const { token } = authCon
+    const { token, user } = authCon
 
     const [cart, setCart] = useState([]);
     const [total, setTotal] = useState(0);
@@ -21,23 +21,32 @@ export const CartContectProvider = ({children}) => {
     }
 
     const payment = () => {
-        fetch("/create-checkout-session", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + token,
-            },
-            body: JSON.stringify({
-                items: fetchCartItems()
-            })
-        }).then(res => {
-            if (res.ok) return res.json()
-                return res.json().then(json => Promise.reject(json))
-        }).then(({ url }) => {
-            window.location = url
-        }).catch(e => {
-            console.error(e.error)
-        })
+        if (user) {
+            const cartItems = fetchCartItems();
+            if (cartItems.length === 0) {
+                return
+            }
+            fetch("/create-checkout-session", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + `${user.uid}`,
+                },
+                body: JSON.stringify({
+                    items: cartItems
+                })
+            }).then(res => {
+                if (res.ok) return res.json()
+                    return res.json().then(json => Promise.reject(json))
+            }).then(({ url }) => {
+                window.location = url
+            }).catch(e => {
+                console.error(e.error)
+            });
+        } else {
+            window.location = "http://localhost:3000/signin";
+        }
+        
     }
 
     const fetchCartItems = () => {

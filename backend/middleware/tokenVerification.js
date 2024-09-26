@@ -5,14 +5,15 @@ require("dotenv/config");
 const verifyToken = async (req, res, next) => {
     // Fetch token from cookies
     const token = req.cookies.authToken;
-    console.log("req.cookies: " + req.cookies.authToken);
+    //console.log("req.cookies: " + req.cookies.authToken);
 
+    // No token for profile -> Redirect to login with message
     if (!token) return res.status(401).json({ message: "Unauthorized - No Token Provided"});
 
     try {
         // Verify jwt token
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        console.log("Access granted for account");
+        console.log("Access granted for account (tokenVerification)");
         next();
     } catch (error) {
         if (error.name === "TokenExpiredError") {

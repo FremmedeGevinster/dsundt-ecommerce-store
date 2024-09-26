@@ -6,26 +6,25 @@ export const UserContext = createContext();
 
 export const AuthContextProvider = ({children}) => {
 
-    const [user, setUser] = useState(false || window.localStorage.getItem("auth")==="true");
+    const [user, setUser] = useState(false);
     const [token, setToken] = useState("")
+    const [error, setError] = useState("")
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
-                setUser(true);
-                window.localStorage.setItem("auth", "true");
+                console.log("Setting user as: " + currentUser);
+                setUser(currentUser);
+                console.log("id: " + currentUser.uid);
+            } else {
+                console.log("Setting user as none");
+                setUser(false);
             }
         });
         return () => {
             unsubscribe();
         }
     }, []);
-
-    useEffect(() => {
-        if (token) {
-            console.log("Token: " + token);
-        }
-    }, [token])
 
     const logout = async () => {
         try {
@@ -42,7 +41,6 @@ export const AuthContextProvider = ({children}) => {
             console.Console.error("Error during logout - " + error)
         }
         setUser(false);
-        window.localStorage.setItem("auth", "false");
         return signOut(auth)
 
     }
@@ -80,10 +78,11 @@ export const AuthContextProvider = ({children}) => {
         <UserContext.Provider 
             value = {{
                 logout,
-                user,
                 googleLogin,
+                user,
                 updateUserInfo,
-                token
+                token,
+                error
             }}
         >
             {children}

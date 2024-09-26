@@ -1123,7 +1123,7 @@ exports.createCheckoutSession = async (req, res) => {
                 }
             }),
             success_url: `${process.env.CLIENT_URL}`,
-            cancel_url: `${process.env.CLIENT_URL}/cancel.html`
+            cancel_url: `${process.env.CLIENT_URL}/cart`
         })
         res.json({url: session.url})
     } catch (e) {

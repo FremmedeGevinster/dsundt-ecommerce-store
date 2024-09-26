@@ -17,6 +17,14 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use("/", router);
 
+app.use((err, req, res, next) => {
+    if (err.name === 'UnauthorizedError') {
+      res.status(401).json({ message: 'Unauthorized: Invalid or expired cookie' });
+    } else {
+      next(err);
+    }
+  });
+
 const port = process.env.PORT
 
 const server = app.listen(port, () => {

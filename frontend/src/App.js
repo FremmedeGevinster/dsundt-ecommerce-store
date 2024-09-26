@@ -17,8 +17,12 @@ function App() {
           <Route path="/" element={<Home/>}/>
           <Route path="/signin" element={<Signin/>}/>
           <Route path="/signup" element={<Signup/>}/>
-          <Route path="/account" element={<ProtectedRouter><Account/></ProtectedRouter>}/> 
-          <Route path="/cart" element={<ProtectedRouter><Cart/></ProtectedRouter>}/>
+          <Route path="/account" element={
+            <ProtectedRouter>
+              <Account/>
+            </ProtectedRouter>
+          }/> 
+          <Route path="/cart" element={<Cart/>}/>
           <Route path="/product/:id" element={<ProductDetails />} />
         </Routes>
       </Router>  
