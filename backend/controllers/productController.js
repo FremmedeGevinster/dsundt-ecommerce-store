@@ -1,8 +1,4 @@
-require("dotenv").config()
-
-const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
-
-const storeItems2 = [
+let products = [
     {
         "id": 3,
         "title": "Classic Heather Gray Hoodie",
@@ -21,7 +17,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 4,
@@ -41,7 +38,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 1
     },
     {
         "id": 5,
@@ -61,7 +59,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 6,
@@ -81,7 +80,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 7,
@@ -100,7 +100,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 8,
@@ -120,7 +121,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 0
     },
     {
         "id": 9,
@@ -140,7 +142,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 10,
@@ -160,7 +163,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 11,
@@ -180,7 +184,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 12,
@@ -200,7 +205,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 13,
@@ -219,7 +225,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 14,
@@ -239,7 +246,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 15,
@@ -259,7 +267,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 16,
@@ -279,7 +288,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 17,
@@ -299,7 +309,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 18,
@@ -319,7 +330,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 19,
@@ -339,7 +351,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 20,
@@ -359,7 +372,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 21,
@@ -379,7 +393,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 22,
@@ -399,7 +414,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 23,
@@ -419,7 +435,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 24,
@@ -439,7 +456,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 25,
@@ -459,7 +477,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 26,
@@ -479,7 +498,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 27,
@@ -499,7 +519,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/ZANVnHE.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 28,
@@ -519,7 +540,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/Qphac99.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T18:08:27.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 29,
@@ -539,7 +561,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/Qphac99.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T18:08:27.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 30,
@@ -559,7 +582,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/Qphac99.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T18:08:27.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 31,
@@ -579,7 +603,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/Qphac99.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T18:08:27.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 32,
@@ -599,7 +624,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/Qphac99.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T18:08:27.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 33,
@@ -619,7 +645,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/Qphac99.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T18:08:27.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 34,
@@ -638,7 +665,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/Qphac99.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T18:08:27.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 35,
@@ -658,7 +686,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/qNOjJje.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T20:26:55.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 36,
@@ -678,7 +707,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/qNOjJje.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T20:26:55.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 37,
@@ -698,7 +728,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/qNOjJje.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T20:26:55.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 38,
@@ -718,7 +749,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/qNOjJje.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T20:26:55.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 39,
@@ -738,7 +770,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/qNOjJje.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T20:26:55.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 40,
@@ -758,7 +791,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/qNOjJje.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T20:26:55.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 41,
@@ -778,7 +812,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/qNOjJje.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T20:26:55.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 43,
@@ -798,7 +833,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/qNOjJje.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T20:26:55.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 44,
@@ -818,7 +854,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/qNOjJje.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T20:26:55.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 45,
@@ -838,7 +875,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/BG8J0Fj.jpg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 46,
@@ -858,7 +896,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/BG8J0Fj.jpg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 47,
@@ -878,7 +917,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/BG8J0Fj.jpg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 49,
@@ -898,7 +938,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/BG8J0Fj.jpg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 50,
@@ -918,7 +959,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/BG8J0Fj.jpg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 51,
@@ -938,7 +980,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/BG8J0Fj.jpg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-15T17:59:44.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 52,
@@ -956,7 +999,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 54,
@@ -974,7 +1018,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 55,
@@ -992,7 +1037,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 56,
@@ -1010,7 +1056,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 57,
@@ -1028,7 +1075,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 58,
@@ -1046,7 +1094,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 61,
@@ -1064,7 +1113,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 62,
@@ -1082,7 +1132,8 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     },
     {
         "id": 63,
@@ -1100,33 +1151,57 @@ const storeItems2 = [
             "image": "https://i.imgur.com/QkIa5tT.jpeg",
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
-        }
+        },
+        "amount": 5
     }
 ]
 
-exports.createCheckoutSession = async (req, res) => {
+const checkAvailability  = (id) => { // Returns how many items are availible of a certain item (from its ID).
     try {
-        const session = await stripe.checkout.sessions.create({
-            payment_method_types: ["card"],
-            mode: "payment",
-            line_items: req.body.items.map(item => {
-                const storeItem = storeItems2.find(correctItem => correctItem.id === item.id)
-                return {
-                    price_data: {
-                        currency: "usd",
-                        product_data: {
-                            name: storeItem.title
-                        },
-                        unit_amount: storeItem.price * 100
-                    },
-                    quantity: item.amount, 
+        const product = products.find((item) => { return item.id === id});
+        return product.amount;
+    } catch (error) {
+        console.error("Error in checking availability. No such id: " + error);
+        return 0;
+    }
+    
+}
+
+const changeProductAmount = (id, amount) => { // Returns a new Array of products with amount removed from productID. Takes products from original Productlist. Negative numbers adds items.
+    try {
+        const newProducts = products.map((item) => {
+            // Finds the correct item
+            if (item.id === id) {
+                // Removes the amount of items availible
+                item.amount -= amount;
+                if (item.amount < 0) {
+                    console.log(`Could not change product amount. Current amount: ${item.amount+amount}, change wanted: ${amount}`);
+                    item.amount += amount;
+                    return item;
+                } else {
+                    console.log(`Successfully changed item(${id}) Amount : [${item.amount + amount} -> ${item.amount}]`);
+                    return item;
                 }
-            }),
-            success_url: `${process.env.CLIENT_URL}`,
-            cancel_url: `${process.env.CLIENT_URL}/cart`
-        })
-        res.json({url: session.url})
-    } catch (e) {
-        res.status(500).json({error: e.message})
+            } else { 
+                // Returns items not related to the product to change
+                return item;
+            }
+        });
+        // Returns the new ProductArray.
+        return newProducts;
+    } catch (error) {
+        console.error(error);
+        return;
     }
 }
+
+const fetchCurrentProducts = () => {
+    return products;
+}
+
+console.log(checkAvailability(3));
+products = changeProductAmount(3, -6);
+console.log(checkAvailability(3));
+
+
+module.exports = fetchCurrentProducts

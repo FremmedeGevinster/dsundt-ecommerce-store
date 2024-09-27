@@ -1,11 +1,10 @@
 require("dotenv/config")
 const express = require("express")
-const { createCheckoutSession } = require("../checkoutController")
+const { createCheckoutSession } = require("../controllers/checkoutController")
 const router = express.Router()
 const admin = require("../config/firebase-config");
 const jwt = require("jsonwebtoken")
 const verifyToken = require("../middleware/tokenVerification"); // Ensure correct import
-const { JsonWebTokenError } = require("jsonwebtoken");
 
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY)
 

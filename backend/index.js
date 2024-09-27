@@ -19,7 +19,7 @@ app.use("/", router);
 
 app.use((err, req, res, next) => {
     if (err.name === 'UnauthorizedError') {
-      res.status(401).json({ message: 'Unauthorized: Invalid or expired cookie' });
+      res.status(401).json({ message: 'Unauthorized: Invalid or expired cookie "index.js"' });
     } else {
       next(err);
     }
