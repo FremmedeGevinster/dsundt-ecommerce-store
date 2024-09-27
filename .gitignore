@@ -1,2 +1,2 @@
 .env
-./backend/config/serviceAccount.json
+/backend/config/serviceAccount.json
