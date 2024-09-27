@@ -6,7 +6,7 @@
   "scripts": {
     "start": "BROWSER=none node index.js",
     "dev": "BROWSER=none nodemon index.js",
-    "special": "BROWSER=none nodemon ./controllers/productController.js" 
+    "special": "BROWSER=none nodemon ./middleware/checkAvailability.js" 
   },
   "keywords": [],
   "author": "",

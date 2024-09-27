@@ -1164,7 +1164,6 @@ const checkAvailability  = (id) => { // Returns how many items are availible of 
         console.error("Error in checking availability. No such id: " + error);
         return 0;
     }
-    
 }
 
 const changeProductAmount = (id, amount) => { // Returns a new Array of products with amount removed from productID. Takes products from original Productlist. Negative numbers adds items.
@@ -1179,7 +1178,7 @@ const changeProductAmount = (id, amount) => { // Returns a new Array of products
                     item.amount += amount;
                     return item;
                 } else {
-                    console.log(`Successfully changed item(${id}) Amount : [${item.amount + amount} -> ${item.amount}]`);
+                    console.log(`Successfully changed amount of item(${id}) : [${item.amount + amount} -> ${item.amount}]`);
                     return item;
                 }
             } else { 
@@ -1195,13 +1194,12 @@ const changeProductAmount = (id, amount) => { // Returns a new Array of products
     }
 }
 
+const updateCurrentProducts = (newProducts) => {
+    products = newProducts;
+}
+
 const fetchCurrentProducts = () => {
     return products;
 }
 
-console.log(checkAvailability(3));
-products = changeProductAmount(3, -6);
-console.log(checkAvailability(3));
-
-
-module.exports = fetchCurrentProducts
+module.exports = { fetchCurrentProducts, checkAvailability }

@@ -1,6 +1,7 @@
 require("dotenv/config")
 const express = require("express")
 const { createCheckoutSession } = require("../controllers/checkoutController")
+const { checkAvailabilityOfOrder } = require("../middleware/checkAvailability")
 const router = express.Router()
 const admin = require("../config/firebase-config");
 const jwt = require("jsonwebtoken")
@@ -43,20 +44,21 @@ router.post("/logout", (req, res) => {
   res.status(200).json({ message: "Logout successful - Cookie cleared" });
 });
 
-router.post("/create-checkout-session", verifyToken, createCheckoutSession);
+router.post("/create-checkout-session", verifyToken, checkAvailabilityOfOrder, createCheckoutSession);
 
 router.get('/check-auth', verifyToken, (req, res) => {
   res.status(200).json({ message: 'User is authenticated' });
 });
 
 router.get("/userID", (req, res) => {
+  console.log(`CHECK THIS FUNCTION IF YOU SEE MESSAGE - Router -> /userID`);
   // Fetch token from cookies
   const token = req.cookies.authToken;
   if (!token) return res.status(401).json({ message: "No Token (router)"});
   try {
     // Verify jwt token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    return res.send({ userID: decoded.userID });
+    return res.status(200).send({ userID: decoded.userID });
 } catch (error) {
   console.error("Token verification failed:", error.message);
   return res.status(403).json({ message: "Forbidden - Invalid Token" });

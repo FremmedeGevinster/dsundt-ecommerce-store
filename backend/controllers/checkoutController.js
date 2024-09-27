@@ -1,5 +1,5 @@
 require("dotenv").config()
-const fetchCurrentProducts = require("../controllers/productController")
+const {fetchCurrentProducts} = require("../controllers/productController")
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
