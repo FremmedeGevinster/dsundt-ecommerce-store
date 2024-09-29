@@ -26,7 +26,6 @@ function Product({object, fav, handleFav}) {
     }
 
   return (
-    
     <div className='max-w-[275px] bg-gray-100 flex flex-col'>
         <div className='relative'>
             <img src={object.images[currentPic]} onClick={handleClick} alt="" />
@@ -34,10 +33,17 @@ function Product({object, fav, handleFav}) {
         </div>
         <div className='overflow-auto'>
             <Link to={`/product/${object.id}`}>{object.title}</Link>
-            <h3>Price: <span className='text-red-500'>{object.price}$</span></h3>
+            <h3>Price: {object.sale ? <p>Currently on sale!</p> : ""}
+                {object.sale ? <span className='text-red-500'>
+                    {object.sale}$ <span className='text-gray-600 line-through ml-1'>{object.price}$</span><span className='ml-3 text-black'>{100-(object.sale / object.price * 100).toFixed(0)}%</span>
+                </span> : <span className='text-red-500'>
+                    {object.price}$
+                </span>}
+            </h3>
             <p className='text-[10px]'>{object.description}</p>
         </div>
-        <button className='py-2 px-4 bg-red-300 active:opacity-70' onClick={() => handleCart(object)}>BUY</button>
+        {object.amount <= 0 ? <button className='py-2 px-4 bg-red-300 border-red-500 border-[2px]'>Out of Stock</button> : <button className='py-2 px-4 bg-red-300 active:opacity-70' onClick={() => handleCart(object)}>BUY</button>}
+        
     </div>
   )
 }

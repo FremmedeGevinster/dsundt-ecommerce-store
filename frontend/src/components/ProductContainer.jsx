@@ -40,10 +40,10 @@ function ProductContainer() {
       } else {
         currentFav = JSON.parse(currentFav);
       }
-      if (currentFav.includes(`${object.id}`)) {
+      if (currentFav.includes(`${object.id}`)) { // If already favorites, remove it.
         const newArray = [...currentFav].filter(item => item !== `${object.id}`);
         localStorage.setItem(`${user.uid}`, JSON.stringify(newArray));
-      } else {
+      } else { // Not already in favorites: add it.
         currentFav.push(`${object.id}`);
         localStorage.setItem(`${user.uid}`, JSON.stringify(currentFav));
       }

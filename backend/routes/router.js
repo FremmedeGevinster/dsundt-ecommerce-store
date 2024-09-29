@@ -2,6 +2,7 @@ require("dotenv/config")
 const express = require("express")
 const { createCheckoutSession } = require("../controllers/checkoutController")
 const { checkAvailabilityOfOrder } = require("../middleware/checkAvailability")
+const { fetchCurrentProducts } = require("../controllers/productController")
 const router = express.Router()
 const admin = require("../config/firebase-config");
 const jwt = require("jsonwebtoken")
@@ -63,7 +64,16 @@ router.get("/userID", (req, res) => {
   console.error("Token verification failed:", error.message);
   return res.status(403).json({ message: "Forbidden - Invalid Token" });
 }
-})
+});
+
+router.get("/products", (req, res) => {
+  const products = fetchCurrentProducts();
+  try {
+    res.status(200).send({ productList: products });
+  } catch (error) {
+    console.error("Error in fetching procucts " + error);
+  }
+});
 
 
 module.exports = router
