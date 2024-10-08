@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { UserContext } from '../context/AuthContext';
+import Logo from "../pictures/7123025_logo_google_g_icon.svg"
 
 function Signin() {
 
@@ -19,29 +20,30 @@ function Signin() {
     try {
       await googleLogin();
       console.log("success login");
-      navigate("/account");
+      navigate("/");
     } catch (error) {
       console.error(error)
     }
   }
 
   return (
-    <div className='mx-auto w-full max-w-[800px] text-center'>
+    <div className='mx-auto w-full max-w-[800px] text-center px-4 md:px-10 my-10'>
       <div>
-        <h2>{message}</h2>
-        <h1 className='text-3xl font-bold'>Don´t have an account? <Link className='underline' to="/signup">Sign up</Link></h1>
-        <div>
-          <form className='flex flex-col gap-2 w-full'>
-            <div className='flex flex-col max-w-[600px] mx-auto w-full'>
-              <label className='text-left'>Email: </label>
-              <input className=' w-full mx-auto px-3 py-3 border-[1px] rounded-[4px]' onChange={(e) => {setEmail(e.target.value)}}/>
+        <h2 className='text-[22px]'>{message}</h2>
+        <div className='max-w-[350px] mx-auto h-[400px] bg-[#162441] rounded-md'>
+          <div className='p-5 flex flex-col justify-center h-full items-center'>
+            <img src={Logo} className='w-[100px] h-[100px]' alt="" />
+            <div className='mb-[45px]'>
+              <h2 className='text-[18px] text-white'>Login using google:</h2>
+              <button onClick={(e) => { handleGoogleLogin(e) }} className='max-w-[600px] w-full text-white mx-auto p-3 rounded-[4px] bg-[#34A853] px-[30px] xs:px-[50px]'>
+                <div className='flex items-center justify-between gap-2'>
+                  <img src={Logo} className='w-[30px] h-[30px] bg-white rounded-full' alt="" />
+                  <p>Sign in with google</p>
+                </div>
+              </button>
             </div>
-            <div className='flex flex-col max-w-[600px] mx-auto w-full'>
-              <label className='text-left'>Password: </label>
-              <input className='w-full mx-auto px-3 py-3 border-[1px] rounded-[4px]' type="password" onChange={(e) => {setPassword(e.target.value)}}/>
-            </div>
-          </form>
-          <button onClick={(e) => {handleGoogleLogin(e)}} className='max-w-[600px] w-full border-[1px] mx-auto p-3 rounded-[4px] bg-green-100'>Sign in with google</button>
+          </div>
+
         </div>
       </div>
     </div>

@@ -3,36 +3,46 @@ import { CartContext } from '../context/CartContext'
 import CartItem from './CartItem';
 
 function Cart() {
- 
+
     const cartContext = useContext(CartContext);
     const { cart, total, payment } = cartContext;
 
-  return (
-    <div className='bg-gray-100 pb-24'>
-        <div className='text-[36px] font-semibold mx-auto w-[80%] text-center py-8'>My shopping cart</div>
-        <div className='bg-white w-[80%] mx-auto border-[1px] border-gray-300'>
-            <div className='px-[4rem] py-[4rem] flex flex-col'>
-                <div className="top pb-4 text-lg font-semibold text-gray-700">
-                    Your items:
-                </div>
-                <div className='flex flex-col min-h-[250px]'>
-                    {cart?.map(item => {
-                        return <CartItem product={item} key={item.id}/>
-                    })}
-                </div>
-                <div className="flex flex-row gap-8 justify-between py-8">
-                    <div className='flex flex-row justify-between gap-4 px-6 py-3 border-[1px] items-center'>
-                        <p className='text-[12px] text-gray-700 opacity-90 font-semibold'>Subtotal</p>
-                        <p className='text-[12px] text-gray-700 opacity-90 font-semibold'>{`$${total}`}</p>
+    return (
+        <div className='px-4 sm:px-10 py-10'>
+            <h2 className='text-[24px] w-[100%] max-w-[1200px] mx-auto pb-4 font-[500] flex justify-center md:block'>Shopping Cart ({cart?.length})</h2>
+            <div className='flex flex-col md:flex-row max-w-[1200px] mx-auto'>
+
+                <div className="leftSide w-[100%] md:w-[65%]">
+
+                    <div className="products">
+                        {cart?.map((item, index) => {
+                            return <CartItem product={item} key={index} itemKey={index} />
+                        })}
                     </div>
-                    <div className='flex items-center justify-center px-6 py-3 border-[1px] bg-blue-900 hover:cursor-pointer'>
-                        <p className='text-[12px] text-white opacity-90 font-semibold' onClick={() => {payment()}}>Checkout</p>
+                </div>
+                <div className="rightSide w-[100%] md:w-[35%] flex flex-col max-h-[300px] justify-between my-5 md:my-0 gap-6 items-center md:items-start mx-auto max-w-[420px]">
+                    <h3 className='text-[24px] font-[450]'>Cart totals</h3>
+                    <div className='flex flex-row justify-between w-full'>
+                        <h3 className='text-[18px] font-[450]'>Subtotal:</h3>
+                        <p className='text-[16px] text-pmGray'>${total} USD</p>
                     </div>
+                    <div className='w-full'>
+                        <h3 className='text-[18px] font-[450] w-full'>Shipping:</h3>
+                        <div className='flex flex-row justify-between w-full'>
+                            <p className='text-[16px] text-pmGray'>Free shipping</p>
+                            <p className='text-[16px] text-pmGray'>$0 USD</p>
+                        </div>
+                    </div>
+                    <div className='flex flex-row justify-between w-full'>
+                        <h3 className='text-[18px] font-[450]'>Total:</h3>
+                        <p className='text-[16px] text-pmOran'>${total} USD</p>
+                    </div>
+
+                    <div onClick={() => payment()} className='w-full max-w-[420px] h-[50px] bg-black rounded-md text-white text-[22px] font-[500] flex items-center justify-center hover:cursor-pointer hover:opacity-80 active:opacity-[65%]'>Proceed To Checkout</div>
                 </div>
             </div>
         </div>
-    </div>
-  )
+    )
 }
 
 export default Cart

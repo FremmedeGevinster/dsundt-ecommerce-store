@@ -4,7 +4,7 @@ import { DBContext } from '../context/DataBaseContext';
 import { UserContext } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom';
 
-function ProductContainer() {
+function ProductContainer({ displayProducts, limit = Infinity, displayCart = true}) {
 
   const DBCon = useContext(DBContext);
   const [favoriteProducts, setFavoriteProducts] = useState([]);
@@ -34,7 +34,7 @@ function ProductContainer() {
     if (!user) { // 
       navigate("/signin")
     } else {
-        let currentFav = localStorage.getItem(`${user.uid}`);
+      let currentFav = localStorage.getItem(`${user.uid}`);
       if (!currentFav) {
         currentFav = [];
       } else {
@@ -54,16 +54,12 @@ function ProductContainer() {
   }
 
   return (
-    <div className='py-8'>
-        <p></p>
-        <div className='flex flex-row flex-wrap max-w-[80%] mx-auto gap-4 justify-center'>
-          {products.map((product, key) => {
-            if (product.images.length > 1 && product.title && product.description && product.price) {
-                return <Product object={product} fav={favoriteProducts} handleFav={handleFavorite} key={key}/>
-            }
-          })}
-        </div>
-        
+    <div className='grid md:grid-cols-4 grid-cols-2 max-w-[1200px] overflow-hidden gap-2 sm:gap-4 md:gap-8 lg:gap-12 '>
+      {displayProducts?.map((product, key) => {
+        if (product.title && product.description && product.price && key < limit) {
+          return <Product object={product} fav={favoriteProducts} handleFav={handleFavorite} key={key} displayButton={displayCart} />
+        }
+      })}
     </div>
 
   )

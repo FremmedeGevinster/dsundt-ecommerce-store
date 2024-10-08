@@ -6,7 +6,7 @@ import { UserContext } from "./AuthContext";
 
 export const DBContext = createContext();
 
-export const DBContextProvider = ({children}) => {
+export const DBContextProvider = ({ children }) => {
 
     let data;
     const context = useContext(UserContext);
@@ -30,19 +30,27 @@ export const DBContextProvider = ({children}) => {
         }
     }, []);
 
+    useEffect(() => {
+        const getProducts = async () => {
+            const products = await fetchProductsBackend();
+            setProducts(products);
+        }
+        getProducts();
+    }, [])
+
     const getStuff = async () => {
         const product = fetch("https://api.escuelajs.co/api/v1/products");
-        await product.then(response => response.json()).then(items => {data = items});
+        await product.then(response => response.json()).then(items => { data = items });
         console.log("Successfully fetches products");
     }
 
     const maxQuota = async () => {
         const product = fetch("https://api.escuelajs.co/api/v1/products");
-        await product.then(response => response.json()).then(items => {console.log(items)});
+        await product.then(response => response.json()).then(items => { console.log(items) });
     }
 
     const addProduct = async (product) => {
-        try {    
+        try {
             await setDoc(doc(db, "products", `${product.id}`), product);
             console.log("added item!");
         } catch (error) {
@@ -69,14 +77,14 @@ export const DBContextProvider = ({children}) => {
     }
 
     const fetchAllProducts = async () => {
-            try {
-                const q = query(collection(db, "products"));
-                const response = await getDocs(q);
-                setProducts(response);
-            } catch (error) {
-                console.error(error);
-                console.log("error in fetching all products");
-            }
+        try {
+            const q = query(collection(db, "products"));
+            const response = await getDocs(q);
+            setProducts(response);
+        } catch (error) {
+            console.error(error);
+            console.log("error in fetching all products");
+        }
     }
 
     const fetchProductsBackend = async () => { // Getting the product list that the backend has stored, includes stock.
@@ -95,16 +103,16 @@ export const DBContextProvider = ({children}) => {
             console.log("error in fetching all products from backend - DBCon");
         }
     }
-    
+
     const fetchFavoriteProducts = async (uid) => {
         try {
             if (uid) {
                 // Construct a reference to the document containing ProductIDs for the user
                 const favoritesRef = doc(db, "favorites", `${uid}`);
-                
+
                 // Get the document snapshot
                 const docSnap = await getDoc(favoritesRef);
-                
+
                 // Check if the document exists
                 if (docSnap.exists()) {
                     // Extract the ProductIDs array from the snapshot data
@@ -123,7 +131,7 @@ export const DBContextProvider = ({children}) => {
         }
     };
 
-    
+
 
     const addProductFavorite = async (favoritesArray) => {
         try {
@@ -139,13 +147,31 @@ export const DBContextProvider = ({children}) => {
         }
     }
 
-    useEffect(() => {
-        const getProducts = async () => {
-            const products = await fetchProductsBackend();
-            setProducts(products);
+    const fetchProductsSameCategory = (productID) => {
+        const currentItem = products.find(item => item.id === productID);
+        const result = products.filter(product => {
+            if (product.category.id === currentItem?.category.id && product.id !== currentItem.id) {
+                return product;
+            }
+        });
+        var newArray = []
+        if (result.length <= 4) {
+            newArray = result;
+            return newArray;
+        } else {
+            const usedNumbers = []
+            while (newArray.length < 4) {
+                var newNumber = Math.floor(Math.random() * result.length);
+                while (!(usedNumbers.includes(newNumber))) {
+                    newArray.push(result[newNumber]);
+                    usedNumbers.push(newNumber);
+                }
+            }
         }
-        getProducts();
-       }, [])
+        return newArray
+    }
+
+
 
     // ! Syncing favorites from DB, turned off to prevent excess firebase calls. 
     /* useEffect(() => {
@@ -156,7 +182,7 @@ export const DBContextProvider = ({children}) => {
     }, [user]); */
 
     return (
-        <DBContext.Provider value={{products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan}}>
+        <DBContext.Provider value={{ products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory }}>
             {children}
         </DBContext.Provider>
     )

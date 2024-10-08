@@ -7,6 +7,9 @@ import Navbar from "./components/Navbar.jsx";
 import Home from "./components/Home.jsx";
 import Cart from "./components/Cart.jsx";
 import ProductDetails from "./components/ProductDetails.jsx"
+import Footer from "./components/Footer.jsx"
+import Favorites from "./components/Favorites.jsx";
+import Categories from "./components/Categories.jsx";
 
 function App() {
   return (
@@ -14,18 +17,25 @@ function App() {
       <Router>
         <Navbar />
         <Routes>
-          <Route path="/" element={<Home/>}/>
-          <Route path="/signin" element={<Signin/>}/>
-          <Route path="/signup" element={<Signup/>}/>
+          <Route path="/" element={<Home />} />
+          <Route path="/signin" element={<Signin />} />
+          <Route path="/signup" element={<Signup />} />
           <Route path="/account" element={
             <ProtectedRouter>
-              <Account/>
+              <Account />
             </ProtectedRouter>
-          }/> 
-          <Route path="/cart" element={<Cart/>}/>
+          } />
+          <Route path="/cart" element={<Cart />} />
           <Route path="/product/:id" element={<ProductDetails />} />
+          <Route path="/favorites" element={
+            <ProtectedRouter>
+              <Favorites />
+            </ProtectedRouter>
+          } />
+          <Route path="/categories" element={<Categories />} />
         </Routes>
-      </Router>  
+        <Footer />
+      </Router>
     </>
   );
 }
