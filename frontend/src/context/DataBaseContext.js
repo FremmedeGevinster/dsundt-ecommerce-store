@@ -136,10 +136,11 @@ export const DBContextProvider = ({ children }) => {
     const addProductFavorite = async (favoritesArray) => {
         try {
             if (user.uid) {
+                setCurrentFavorites(favoritesArray);
                 const userRef = doc(db, "favorites", `${user.uid}`)
                 await setDoc(userRef, {
                     ProductIDs: favoritesArray
-                })
+                });
                 console.log("Updated favorites to " + favoritesArray);
             }
         } catch (error) {

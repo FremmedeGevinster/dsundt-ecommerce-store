@@ -16,6 +16,10 @@ function Home() {
   const navigate = useNavigate();
   const { products } = DBCon;
 
+  const handleNavigation = (categoryQuery) => {
+    navigate("/categories", { state: { category: categoryQuery}, replace: true });
+  }
+
   return (
 
     <>
@@ -31,9 +35,9 @@ function Home() {
               <p className='sm:text-pmGray sm:text-md md:block hidden'>perfect for the colder weaher</p>
             </div>
             <div>
-              <button className="w-[200px] h-[45px] px-4 py-2 bg-black rounded-sm text-white border-[1px] border-white" onClick={() => {navigate("/categories", {state: {category: "Sale"}})}}>Shop now</button>
+              <button className="w-[200px] h-[45px] px-4 py-2 bg-black rounded-sm text-white border-[1px] border-white" onClick={() => {navigate("/categories", {state: {category: "All Products"}})}}>Shop now</button>
             </div>
-            <div className='w-[50px] h-[50px] bg-[#D9D9D9] rounded-full md:hidden flex items-center justify-center mt-5'>
+            <div className='w-[50px] h-[50px] bg-[#D9D9D9] rounded-full md:hidden flex items-center justify-center mt-5' onClick={() => document.getElementById("arrivals").scrollIntoView({behavior: "smooth"})}>
               <IoIosArrowDown size={"30px"} />
             </div>
           </div>
@@ -46,16 +50,16 @@ function Home() {
       </div>
       <div className="NewArrivals w-[100%] py-6 px-3 sm:px-4 md:px-10 md:mx-auto flex flex-col items-center">
         <div className='flex flex-col items-center md:items-start'>
-          <h2 className='text-[40px]'>New Arrivals</h2>
+          <h2 className='text-[40px]' id='arrivals'>New Arrivals</h2>
           <div><ProductContainer displayProducts={products.slice(0, 4)} limit={4} /></div>
-          <div className='mt-8 px-4 py-2 bg-black rounded-md text-[26px] text-white hover:cursor-pointer min-w-[200px] max-w-[350px] text-center hover:opacity-70 active:opacity-60 select-none'>Browse New Arrivals</div>
+          <div onClick={() => handleNavigation("Electronics")} className='mt-8 px-4 py-2 bg-black rounded-md text-[26px] text-white hover:cursor-pointer min-w-[200px] max-w-[350px] text-center hover:opacity-70 active:opacity-60 select-none'>Browse New Arrivals</div>
         </div>
       </div>
       <div className='w-[100%] py-6 px-3 sm:px-4 md:px-10 md:mx-auto flex flex-col items-center'>
         <div className="BrowseAll flex flex-col items-center md:items-start">
           <h2 className='text-[40px]'>Browse all</h2>
           <ProductContainer displayProducts={products.slice(4, 8)} limit={4} />
-          <div className='mt-8 mb-4 px-4 py-2 bg-black rounded-md text-[26px] text-white hover:cursor-pointer min-w-[250px] max-w-[350px] text-center hover:opacity-70 active:opacity-60 select-none'>Browse All</div>
+          <div onClick={() => handleNavigation("All Products")} className='mt-8 mb-4 px-4 py-2 bg-black rounded-md text-[26px] text-white hover:cursor-pointer min-w-[250px] max-w-[350px] text-center hover:opacity-70 active:opacity-60 select-none'>Browse All</div>
         </div>
       </div>
 

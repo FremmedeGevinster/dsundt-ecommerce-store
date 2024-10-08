@@ -41,14 +41,15 @@ function ProductDetails() {
       <div className='max-w-[1200px] mx-auto'>
         <div className="topSection flex md:flex-row flex-col gap-[50px]">
           <div className="leftSide w-[100%] md:w-[50%] flex flex-col items-center">
-            <div className="pictureContainer max-w-[450px] xs:h-[575px]">
+            <div className="pictureContainer max-w-[450px] xs:h-[575px] relative">
               <img className='object-contain xs:object-cover h-full w-full rounded-md' src={currentItem?.images[currentImage]} />
+              {currentItem?.sale ? <div className='absolute bottom-0 left-0 w-[60px] bg-red-500 rounded-bl-md text-white text-center font-[500]'>SALE</div> : ""}
             </div>
             <div className="imagesPreview flex flexrow w-full justify-between gap-2 pt-4">
               {currentItem?.images?.map((element, index) => {
                 return (
-                  <div className='pictureContainer max-w-[120px] h-[140px] flex flex-col items-center'>
-                    <img className='object-cover h-full w-full rounded-md' onClick={() => { setCurrentImage(index) }} src={element} key={index} />
+                  <div className='pictureContainer max-w-[120px] h-[140px] flex flex-col items-center' key={index}>
+                    <img className='object-cover h-full w-full rounded-md' onClick={() => { setCurrentImage(index) }} src={element} />
                     {index === currentImage ? <div className='absolute w-[80px] h-[8px] bg-gray-600 rounded-md my-[150px]'></div> : ""}
                   </div>
                 )
@@ -59,8 +60,15 @@ function ProductDetails() {
             <div className="mainInfo md:h-[575px] h-[475px] flex flex-col justify-between py-8 max-w-[500px] md:max-w-[1200px] mx-auto md:mx-0">
               <div className="itemInfo flex flex-col gap-0">
                 <h2 className='text-[28px]'>{currentItem?.title}</h2>
-                <h3 className='text-[24px] text-[#D35400]'>${currentItem?.price} USD</h3>
-                <p className='text-md max-h-[175px] overflow-auto pt-6'>{currentItem?.description}</p>
+                {currentItem?.sale ?
+                  <div className='flex flex-row gap-4'>
+                    <h3 className='text-[20px] sm:text-[24px] text-pmOran'>${currentItem?.sale} USD</h3>
+                    <h3 className='text-[20px] sm:text-[24px] text-pmGray line-through'>${currentItem?.price} USD</h3>
+                  </div>
+                  :
+                  <h3 className='text-[20px] sm:text-[24px] text-[#D35400]'>${currentItem?.price} USD</h3>
+                }
+                <p className='text-[16px] sm:text-md max-h-[175px] overflow-auto pt-6'>{currentItem?.description}</p>
               </div>
               <div>
                 <div className="stock">
@@ -107,7 +115,7 @@ function ProductDetails() {
         <div className="bottomSection pt-12 flex flex-col items-center">
           <h2 className='text-[28px]'>You may also like</h2>
           <div className='flex justify-between w-full'>
-            <ProductContainer displayProducts={alsoLike} limit={4} displayCart={false}/>
+            <ProductContainer displayProducts={alsoLike} limit={4} displayCart={false} />
           </div>
         </div>
       </div>
