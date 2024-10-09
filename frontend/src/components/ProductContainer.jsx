@@ -54,7 +54,7 @@ function ProductContainer({ displayProducts, limit = Infinity, displayCart = tru
   }
 
   return (
-    <div className='grid md:grid-cols-4 grid-cols-2 max-w-[1200px] overflow-hidden gap-2 sm:gap-4 md:gap-8 lg:gap-12 '>
+    <div className='grid md:grid-cols-4 grid-cols-2 max-w-[1200px] overflow-visible gap-2 sm:gap-4 md:gap-8 lg:gap-12'>
       {displayProducts?.map((product, key) => {
         if (product.title && product.description && product.price && key < limit) {
           return <Product object={product} fav={favoriteProducts} handleFav={handleFavorite} key={product.id || key} displayButton={displayCart} />

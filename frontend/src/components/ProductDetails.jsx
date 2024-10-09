@@ -68,7 +68,7 @@ function ProductDetails() {
                   :
                   <h3 className='text-[20px] sm:text-[24px] text-[#D35400]'>${currentItem?.price} USD</h3>
                 }
-                <p className='text-[16px] sm:text-md max-h-[175px] overflow-auto pt-6'>{currentItem?.description}</p>
+                <p className='text-[16px] sm:text-md max-h-[175px] overflow-auto pt-6 text-pmGray'>{currentItem?.description}</p>
               </div>
               <div>
                 <div className="stock">

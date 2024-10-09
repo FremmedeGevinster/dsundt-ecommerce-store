@@ -18,7 +18,8 @@ let products = [
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
         },
-        "amount": 1
+        "amount": 1,
+        "sale": 59
     },
     {
         "id": 4,
@@ -39,7 +40,7 @@ let products = [
             "creationAt": "2024-03-15T17:59:44.000Z",
             "updatedAt": "2024-03-16T00:42:15.000Z"
         },
-        "amount": 1
+        "amount": 5
     },
     {
         "id": 5,

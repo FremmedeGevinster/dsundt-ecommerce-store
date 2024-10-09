@@ -17,6 +17,7 @@ function Home() {
   const { products } = DBCon;
 
   const handleNavigation = (categoryQuery) => {
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth"})
     navigate("/categories", { state: { category: categoryQuery}, replace: true });
   }
 
@@ -35,7 +36,7 @@ function Home() {
               <p className='sm:text-pmGray sm:text-md md:block hidden'>perfect for the colder weaher</p>
             </div>
             <div>
-              <button className="w-[200px] h-[45px] px-4 py-2 bg-black rounded-sm text-white border-[1px] border-white" onClick={() => {navigate("/categories", {state: {category: "All Products"}})}}>Shop now</button>
+              <button className="w-[200px] h-[45px] px-4 py-2 bg-black rounded-sm text-white border-[1px] border-white" onClick={() => {handleNavigation("All Products")}}>Shop now</button>
             </div>
             <div className='w-[50px] h-[50px] bg-[#D9D9D9] rounded-full md:hidden flex items-center justify-center mt-5' onClick={() => document.getElementById("arrivals").scrollIntoView({behavior: "smooth"})}>
               <IoIosArrowDown size={"30px"} />

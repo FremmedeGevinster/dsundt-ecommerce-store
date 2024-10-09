@@ -20,7 +20,7 @@ export const CartContectProvider = ({children}) => {
         setTotal(0);
     }
 
-    const payment = () => {
+    const payment = (setError) => {
         if (user) {
             const cartItems = fetchCartItems();
             if (cartItems.length === 0) {
@@ -41,7 +41,9 @@ export const CartContectProvider = ({children}) => {
             }).then(({ url }) => {
                 window.location = url
             }).catch(e => {
+                console.log(e.message);
                 console.error(e.error)
+                setError(e || "An unexpected error occurred.")
             });
         } else {
             window.location = "http://localhost:3000/signin";

@@ -72,6 +72,7 @@ router.get("/products", (req, res) => {
     res.status(200).send({ productList: products });
   } catch (error) {
     console.error("Error in fetching procucts " + error);
+    return res.status(400).json({ message: "Could not fetch products" });
   }
 });
 

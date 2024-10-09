@@ -12,11 +12,13 @@ const checkAvailabilityOfOrder = (req, res, next) => {
                 // If out of stock, send a response and exit
                 return res.status(400).json({
                     message: `Item "${currentProduct.title}" is out of stock. Available amount: ${currentProduct.amount}, requested amount: ${orderItem.amount} - checkAvailability`,
-                    status: 'Out of Stock'
+                    status: 'Out of Stock',
+                    product: currentProduct,
                 });
             }
         } else {
             console.log(`No such item - (checkAvailability backend)`);
+            return;
         }
     }
 

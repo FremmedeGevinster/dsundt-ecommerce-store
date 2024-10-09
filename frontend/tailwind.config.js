@@ -31,8 +31,8 @@ module.exports = {
         "sm": "4px",
         "md": "6px",
       },
-      bowShadow: {
-        white: "0 0 5px 5px white",
+      boxShadow: {
+        "custom": '0px 0px 8px 6px rgb(0 0 0 / 0.15)',
       },
       screens: {
         xs: "410px",

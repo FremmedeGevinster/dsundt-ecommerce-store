@@ -7,7 +7,7 @@ import { RxCross2 } from "react-icons/rx";
 import { AiFillHeart, AiOutlineHeart } from "react-icons/ai"
 
 
-function CartItem({ product, itemKey }) {
+function CartItem({ product, itemKey, error }) {
 
   const cartContext = useContext(CartContext);
   const DBCon = useContext(DBContext);
@@ -18,6 +18,7 @@ function CartItem({ product, itemKey }) {
   const { user } = AuthCon;
   const { currentFavorites, addProductFavorite } = DBCon;
 
+  const [initialError, setInitialError] = useState(error);
   const [isFav, setIsFav] = useState(false);
 
   useEffect(() => {
@@ -30,6 +31,18 @@ function CartItem({ product, itemKey }) {
       }
     }
   }, [currentFavorites])
+
+  useEffect(() => {
+    setInitialError(error);
+  }, [error])
+
+  useEffect(() => {
+    if (initialError?.message) {
+      if (product?.amount <= initialError?.product?.amount) {
+        setInitialError("");
+      }
+    }
+  }, [product?.amount])
 
   const handleFavorite = (object) => {
     if (!user) { // 
@@ -54,7 +67,7 @@ function CartItem({ product, itemKey }) {
   }
 
   return (
-    <div className={`max-w-[250px] mx-auto xs:max-w-[10000px] flex flex-col xs:flex-row items-center border-t-[1px] border-black py-6 md:mr-8 md:border-b-[0px] ${cart?.length - 1 === itemKey ? "border-b-[1px]" : ""}`}>
+    <div className={`max-w-[250px] mx-auto xs:max-w-[10000px] flex flex-col xs:flex-row items-center border-t-[1px] border-black py-6 md:mr-8 md:border-b-[0px] ${initialError?.message ? "border-[1px] border-red-500" : ""} ${cart?.length - 1 === itemKey ? "border-b-[1px]" : ""}`}>
       <div className="left max-w-[250px] flex flex-col gap-2 overflow-hidden">
         <div className="imageContainer relative max-h-[250px] min-w-[90px] min-h-[90px]">
           <Link to={`/product/${product.id}`}>
@@ -68,6 +81,7 @@ function CartItem({ product, itemKey }) {
       </div>
       <div className='flex flex-col gap-8 px-4'>
         <div className="Text flex flex-col gap-2">
+          {initialError?.message ? `${initialError?.status}. Only ${initialError?.product.amount} left` : ""}
           <Link to={`/product/${product.id}`} className='font-[500] md:text-[18px] lg:text-[20px]'>{product?.title}</Link>
         </div>
         <div className={`right flex flex-row w-full max-w-[400px] justify-between gap-1 sm:gap-4 lg:gap-8`}>
@@ -83,8 +97,8 @@ function CartItem({ product, itemKey }) {
                         <h3 className='text-pmOran text-[12px] sm:text-[14px] md:text-[15px] font-[400]'>${product?.price} USD</h3>
                     }
           </div>
-          <div className="quantity select-none h-[45px]">
-            <h3 className='text-[16px] md:text-[18px] lg:text-[20px] font-[450]'>Quantity</h3>
+          <div className={`quantity select-none h-[45px] ${initialError?.message ? "" : ""}`}>
+            <h3 className={`text-[16px] md:text-[18px] lg:text-[20px] font-[450]`}>Quantity</h3>
             <div className={`w-[75px] h-[20px] flex justify-between items-center px-[4px] flex-row ${product?.sale ? "h-[45px]" : ""}`}>
               <p onClick={() => subtractFromCart(product)} className='text-[14px] md:text-[15px] lg:text-[16px] hover:cursor-pointer hover:opacity-80 active:opacity-[65%]'>-</p>
               <p className='text-[16px] md:text-[18px] lg:text-[20px]'>{product?.amount}</p>
