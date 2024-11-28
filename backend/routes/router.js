@@ -13,7 +13,7 @@ const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY)
 // Handle user login
 router.post("/login", async (req, res) => {
 
-  const { token } = req.body;
+  const { token } = req.body; // fetch idToken of the user.
   let verifiedToken;
   //  Validating user credentials:
   admin.auth().verifyIdToken(token).then((decodedToken) => {
@@ -52,7 +52,7 @@ router.get('/check-auth', verifyToken, (req, res) => {
 });
 
 router.get("/userID", (req, res) => {
-  console.log(`CHECK THIS FUNCTION IF YOU SEE MESSAGE - Router -> /userID`);
+  console.log(`CHECK THIS FUNCTION IF YOU SEE MESSAGE - router.js`);
   // Fetch token from cookies
   const token = req.cookies.authToken;
   if (!token) return res.status(401).json({ message: "No Token (router)"});

@@ -1,9 +1,9 @@
-import { createContext, useState, useContext } from "react";
+import { createContext, useState, useContext, useEffect } from "react";
 import { UserContext } from "./AuthContext";
 
 export const CartContext = createContext();
 
-export const CartContectProvider = ({children}) => {
+export const CartContectProvider = ({ children }) => {
 
     const authCon = useContext(UserContext);
     const { token, user } = authCon
@@ -11,6 +11,39 @@ export const CartContectProvider = ({children}) => {
     const [cart, setCart] = useState([]);
     const [total, setTotal] = useState(0);
     const [counter, setCounter] = useState(0);
+    const [hasRan, setHasRan] = useState(false)
+
+    useEffect(() => {
+        const currentSaved = localStorage?.getItem("lastCart");
+        if (currentSaved?.length > 0) { // If something exists from before, update cart
+            const data = JSON.parse(currentSaved);
+            setCart(data);
+            let counter = 0;
+            let total = 0;
+            data?.forEach(item => {
+                counter += item.amount;
+                total += item.amount*item.price;
+            });
+            setCounter(counter);
+            setTotal(total);
+        }
+    }, [])
+
+    useEffect(() => {
+        if (!hasRan) {
+            if (cart?.length === 0) {
+                return;
+            } else {
+                localStorage.setItem("lastCart", JSON.stringify(cart));
+            }
+        } else {
+            localStorage.setItem("lastCart", JSON.stringify(cart));
+        }
+        setHasRan(true);
+    }, [cart])
+
+    const updateLocalStorage = () => {
+    }
 
     const resetCounter = () => {
         setCounter(0);
@@ -37,7 +70,7 @@ export const CartContectProvider = ({children}) => {
                 })
             }).then(res => {
                 if (res.ok) return res.json()
-                    return res.json().then(json => Promise.reject(json))
+                return res.json().then(json => Promise.reject(json))
             }).then(({ url }) => {
                 window.location = url
             }).catch(e => {
@@ -48,7 +81,7 @@ export const CartContectProvider = ({children}) => {
         } else {
             window.location = "http://localhost:3000/signin";
         }
-        
+
     }
 
     const fetchCartItems = () => {
@@ -61,7 +94,7 @@ export const CartContectProvider = ({children}) => {
         } catch (e) {
             console.error(e)
         }
-        
+
     }
 
     function addToCart(product) {
@@ -69,17 +102,18 @@ export const CartContectProvider = ({children}) => {
         if (foundItem) { // Item exist in cart
             const updatedCart = cart.map(item => { // Loop current cart
                 if (item.id === product.id) { // increase item count on item
-                    return {...item, amount: foundItem.amount + 1}
+                    return { ...item, amount: foundItem.amount + 1 }
                 } else { // other item in card, move on
                     return item;
                 };
             });
             setCart(updatedCart); // update cart
         } else { // item doesnt exist in cart
-            setCart([...cart, {...product, amount: 1}]); // adding item to cart
+            setCart([...cart, { ...product, amount: 1 }]); // adding item to cart
         }
         setTotal(total + product.price);
         setCounter(counter + 1);
+        updateLocalStorage();
     }
 
     const removeFromCart = (product) => {
@@ -87,7 +121,7 @@ export const CartContectProvider = ({children}) => {
         if (ItemExists) {
             const updatedCart = cart.filter(item => item.id != product.id);
             setCart(updatedCart);
-            setTotal(total - (product.price*product.amount));
+            setTotal(total - (product.price * product.amount));
             setCounter(counter - product.amount);
         } else {
             console.log("No such items in cart!");
@@ -104,9 +138,9 @@ export const CartContectProvider = ({children}) => {
             } else {
                 const updatedCart = cart.map(item => {
                     if (item.id == product.id) {
-                        return {...item, amount: item.amount - 1}
+                        return { ...item, amount: item.amount - 1 }
                     } else {
-                        return item; 
+                        return item;
                     }
                 });
                 setCart(updatedCart);
@@ -121,12 +155,12 @@ export const CartContectProvider = ({children}) => {
     const incrementCartProduct = (product) => {
         const ItemExists = cart.find(item => item.id == product.id);
         if (ItemExists) {
-              
+
             const updatedCart = cart.map(item => {
                 if (item.id == product.id) {
-                    return {...item, amount: item.amount + 1}
+                    return { ...item, amount: item.amount + 1 }
                 } else {
-                    return item; 
+                    return item;
                 }
             });
             setCart(updatedCart);
@@ -136,9 +170,9 @@ export const CartContectProvider = ({children}) => {
             console.log("No such items in cart!");
         }
     }
-    
+
     return (
-        <CartContext.Provider value={{addToCart, removeFromCart, subtractFromCart, incrementCartProduct, total, counter, cart, payment, fetchCartItems}}>
+        <CartContext.Provider value={{ addToCart, removeFromCart, subtractFromCart, incrementCartProduct, total, counter, cart, payment, fetchCartItems }}>
             {children}
         </CartContext.Provider>
     )

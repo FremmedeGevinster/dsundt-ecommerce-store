@@ -7,8 +7,7 @@ import Logo from "../pictures/Logo.png"
 import { TbCategory2, TbHeart } from "react-icons/tb";
 import { RiAccountCircleLine, RiShoppingCartLine, RiMenuFill } from "react-icons/ri";
 import { RxCross2 } from "react-icons/rx";
-import { MdLogout, MdLogin } from "react-icons/md";
-import Categories from './Categories';
+import { MdLogout, MdLogin, MdOutlineSearch } from "react-icons/md";
 
 function Navbar() {
   const AuthContext = useContext(UserContext);
@@ -25,6 +24,9 @@ function Navbar() {
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    if (active) {
+      setActive(!active);
+    }
     navigate("/categories", { state: { search: currSearch }, replace: true });
     document.getElementById("inputField").value = "";
   }
@@ -36,6 +38,17 @@ function Navbar() {
   const changeActiveProfile = () => {
     setActiveProfile(!activeProfile);
   }
+
+  useEffect(() => { // Update active component on window change to prevent issues.
+    const handleChange = () => {
+      setActive(false);
+    }
+
+    window.addEventListener("resize", handleChange);
+    return () => {
+      window.removeEventListener("resize", handleChange);
+    }
+  }, []);
 
   return (
     <div className='border-[1px] border-pmGray h-[80px] md:h-[120px] z-20 px-4 md:px-10 bg-white'>
@@ -93,17 +106,21 @@ function Navbar() {
         {active ?
           <div className='absolute w-full top-[80px] bg-white  z-10 left-0 flex flex-col items-center py-[30px]'>
             <div className='flex flex-col gap-1'>
+              <form className="searchBar max-w-[300px] relative sm:hidden grow flex border-b-[1px] border-pmGray py-[8px]" onSubmit={handleSearchSubmit}>
+                <MdOutlineSearch size={"40px"} color="black" className='absolute top-[10.5px] left-[2.5px]'/>
+                <input id='inputField' className='text-[18px] tracking-[1px] opacity-100 h-[40px] rounded-[6px] w-full pl-[44px] outline-none' type="text" placeholder="Search" onChange={(e) => setCurrSearch(e.target.value)} />
+              </form>
               <Link to="/categories" onClick={() => changeActive()} className='Categories flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
                 <TbCategory2 size={"35px"} />
-                <h2 className='text-[18px] tracking-[2px]'>Categories</h2>
+                <h2 className='text-[18px] tracking-[1px]'>Categories</h2>
               </Link>
               <Link to="/favorites" onClick={() => changeActive()} className='Favorites flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
                 <TbHeart size={"35px"} />
-                <p className='text-[18px] tracking-[2px]'>Favorites</p>
+                <p className='text-[18px] tracking-[1px]'>Favorites</p>
               </Link>
               <Link to="/cart" onClick={() => changeActive()} className='Cart flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
                 <RiShoppingCartLine size={"35px"} />
-                <h2 className='text-[18px] tracking-[2px]'>Cart</h2>
+                <h2 className='text-[18px] tracking-[1px]'>Cart</h2>
                 {counter ?
                   <div className='absolute bg-pmOran w-[20px] h-[20px] rounded-full flex items-center justify-center translate-x-[18px] translate-y-[-6px]'>
                     <p className='text-[12px] text-white'>{counter}</p>
@@ -115,11 +132,11 @@ function Navbar() {
               {user ?
                 <div className='flex flex-row gap-2 items-center' onClick={() => changeActive()}>
                   <MdLogout size={"35px"} />
-                  <p className='text-[18px] tracking-[2px]' onClick={() => { logout() }}>Sign out</p>
+                  <p className='text-[18px] tracking-[1px]' onClick={() => { logout() }}>Sign out</p>
                 </div>
                 :
                 <Link className='flex flex-row gap-2 items-center' to="/signin"><MdLogin size={"35px"} onClick={() => changeActive()} />
-                  <p className='text-[18px] tracking-[2px]'>Sign In</p>
+                  <p className='text-[18px] tracking-[1px]'>Sign In</p>
                 </Link>
               }
             </div>
