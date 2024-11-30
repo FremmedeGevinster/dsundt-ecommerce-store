@@ -4,7 +4,7 @@ const checkAvailabilityOfOrder = (req, res, next) => {
     const requestItems = req.body.items;
     const currentProducts = fetchCurrentProducts();
     
-    for (const orderItem of requestItems) {  // Use for...of instead of forEach
+    for (const orderItem of requestItems) { 
         const currentProduct = currentProducts.find((item) => item.id === orderItem.id);
         
         if (currentProduct) {

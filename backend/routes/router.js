@@ -9,6 +9,7 @@ const jwt = require("jsonwebtoken")
 const verifyToken = require("../middleware/tokenVerification"); // Ensure correct import
 
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY)
+const endpointSecret = process.env.ENDPOINT_SECRET
 
 // Handle user login
 router.post("/login", async (req, res) => {
@@ -75,6 +76,30 @@ router.get("/products", (req, res) => {
     return res.status(400).json({ message: "Could not fetch products" });
   }
 });
+
+router.post("/webhook", express.raw({type: "application/json"}), (req, res) => {
+  let event = req.body;
+  console.log("TYPEOF: " + endpointSecret)
+  if (endpointSecret) {
+    const signature = req.headers["stripe-signature"];
+    try {
+      event = stripe.webhooks.constructEvent(
+        req.body,
+        signature,
+        `${endpointSecret}`
+      );
+    } catch (error) {
+      console.log(`Webhook signature verification failed`, error.message);
+      return res.sendStatus(400);
+    }
+  }
+
+  if (event.type === "payment_intent.succeeded") {
+    const paymentIntent = event.data.object;
+    console.log(`Payment intent for ${paymentIntent.amount} was successfull`);
+  }
+  res.send();
+})
 
 
 module.exports = router
