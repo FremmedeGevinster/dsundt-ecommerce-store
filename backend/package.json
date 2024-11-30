@@ -6,7 +6,7 @@
   "scripts": {
     "start": "BROWSER=none node index.js",
     "dev": "BROWSER=none nodemon index.js",
-    "special": "BROWSER=none nodemon ./middleware/checkAvailability.js" 
+    "special": "BROWSER=none nodemon ./middleware/checkAvailability.js"
   },
   "keywords": [],
   "author": "",
@@ -19,7 +19,8 @@
     "express": "^4.19.2",
     "firebase-admin": "^12.4.0",
     "jsonwebtoken": "^9.0.2",
-    "stripe": "^16.8.0"
+    "stripe": "^16.8.0",
+    "uuid": "^11.0.3"
   },
   "devDependencies": {
     "nodemon": "^3.1.4"

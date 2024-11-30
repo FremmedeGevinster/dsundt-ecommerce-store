@@ -6,13 +6,9 @@ const cookieParser = require("cookie-parser")
 require("dotenv/config")
 
 const app = express();
-app.use((req, res, next) => {
-  if (req.originalUrl === "/webhook") {
-    next();
-  } else {
-    bodyParser.json(req, res, next)
-  }
-})
+
+app.use("/webhook", bodyParser.raw({ type: 'application/json' }));
+app.use(bodyParser.json());
 app.use(cookieParser())
 
 const corsOptions = {

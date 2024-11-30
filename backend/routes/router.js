@@ -77,9 +77,8 @@ router.get("/products", (req, res) => {
   }
 });
 
-router.post("/webhook", express.raw({type: "application/json"}), (req, res) => {
+router.post("/webhook", express.raw({type: "application/json"}), async (req, res) => {  // Fetches data from stripe after a successfull payment and sends data to FE
   let event = req.body;
-  console.log("TYPEOF: " + endpointSecret)
   if (endpointSecret) {
     const signature = req.headers["stripe-signature"];
     try {
@@ -94,11 +93,34 @@ router.post("/webhook", express.raw({type: "application/json"}), (req, res) => {
     }
   }
 
-  if (event.type === "payment_intent.succeeded") {
-    const paymentIntent = event.data.object;
-    console.log(`Payment intent for ${paymentIntent.amount} was successfull`);
+  if (event.type === "checkout.session.completed") {
+    paymentIntent = event.data.object;
+
+    try {
+      const fullSession = await stripe.checkout.sessions.retrieve(paymentIntent.id, { expand: ['line_items'] });
+      const orderDetails = {
+        userId: paymentIntent?.metadata?.userId,
+        orderId: paymentIntent.metadata.orderId,
+        email: paymentIntent?.customer_details?.email,
+        name: paymentIntent?.customer_details?.name,
+        address: paymentIntent?.customer_details?.address,
+        totalAmount: paymentIntent.amount_total / 100,
+        paymentStatus: paymentIntent.payment_status,
+        status: paymentIntent.status,
+  
+        items: fullSession.line_items.data.map((item) => ({
+          name: item.description,
+          quantity: item.quantity,
+          price: item.price.unit_amount / 100
+        })),
+      }
+      console.log(orderDetails);
+    } catch (error) {
+      console.error(`Error retrieving session` + error.message);
+      res.status(400).send(`Internal server error`);
+    }
   }
-  res.send();
+  res.status(200).send("Success");
 })
 
 

@@ -10,6 +10,7 @@ import ProductDetails from "./components/ProductDetails.jsx"
 import Footer from "./components/Footer.jsx"
 import Favorites from "./components/Favorites.jsx";
 import Categories from "./components/Categories.jsx";
+import Orders from "./components/Orders.jsx";
 
 function App() {
   return (
@@ -33,6 +34,11 @@ function App() {
             </ProtectedRouter>
           } />
           <Route path="/categories" element={<Categories />} />
+          <Route path="/orders" element={
+            <ProtectedRouter>
+              <Orders />
+            </ProtectedRouter>
+          } />
         </Routes>
         <Footer />
       </Router>
