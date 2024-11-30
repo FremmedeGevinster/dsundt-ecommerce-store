@@ -115,6 +115,9 @@ router.post("/webhook", express.raw({type: "application/json"}), async (req, res
         })),
       }
       console.log(orderDetails);
+
+
+
     } catch (error) {
       console.error(`Error retrieving session` + error.message);
       res.status(400).send(`Internal server error`);

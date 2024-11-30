@@ -1,7 +1,7 @@
 import { createContext, useState, useEffect, useContext } from "react";
 import { db, auth } from "../config/firebase";
 import { onAuthStateChanged } from "firebase/auth"
-import { doc, setDoc, collection, getDocs, query, getDoc, arrayUnion, updateDoc } from "firebase/firestore"
+import { doc, setDoc, collection, getDocs, query, getDoc, arrayUnion, updateDoc, addDoc } from "firebase/firestore"
 import { UserContext } from "./AuthContext";
 
 export const DBContext = createContext();
@@ -172,6 +172,59 @@ export const DBContextProvider = ({ children }) => {
         return newArray
     }
 
+    const addOrder = async () => {
+        try {
+            console.log("Starting order");
+            const data = {
+                "99f9b3-ca79-4548-89db-f428f7091a1f": {
+                    userId: '4gn5uFMGLhOg0E9PWsfP4xqT7vw1',
+                    orderId: 'ea99f9b3-ca79-4548-89db-f428f7091a1f',
+                    email: 'test@test.com',
+                    name: 'test',
+                    address: {
+                        city: 'test',
+                        country: 'ID',
+                        line1: 'test',
+                        line2: null,
+                        postal_code: '80173',
+                        state: 'Banten'
+                    },
+                    totalAmount: 244,
+                    paymentStatus: 'paid',
+                    status: 'complete',
+                    items: [
+                        { name: 'Classic Black Hooded Sweatshirt', quantity: 1, price: 79 },
+                        {
+                            name: 'Classic Comfort Drawstring Joggers',
+                            quantity: 1,
+                            price: 79
+                        },
+                        { name: 'Classic Blue Baseball Cap', quantity: 1, price: 86 }
+                    ]
+                }
+            };
+
+            const orderRef = doc(collection(db, "orders"), user.uid);
+            await updateDoc(orderRef, data);
+            console.log("Order successfully added to firebase");
+        } catch (error) {
+            console.log("Error updating orders: " + error);
+        }
+    }
+
+    const fetchOrders = async () => {
+        try {
+            const orderRef = doc(collection(db, "orders"), user.uid);
+            const userDoc = await getDoc(orderRef);
+            if (userDoc.exists()) {
+                const userData = userDoc.data();
+                console.log("user data: " + JSON.stringify(userData));
+            }
+        } catch (error) {
+            console.log("Error fetching orders: " + error);
+        }
+    }
+
 
 
     // ! Syncing favorites from DB, turned off to prevent excess firebase calls. 
@@ -183,7 +236,7 @@ export const DBContextProvider = ({ children }) => {
     }, [user]); */
 
     return (
-        <DBContext.Provider value={{ products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory }}>
+        <DBContext.Provider value={{ products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory, addOrder }}>
             {children}
         </DBContext.Provider>
     )
