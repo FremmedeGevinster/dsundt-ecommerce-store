@@ -3,8 +3,9 @@ const express = require("express")
 const { createCheckoutSession } = require("../controllers/checkoutController")
 const { checkAvailabilityOfOrder } = require("../middleware/checkAvailability")
 const { fetchCurrentProducts } = require("../controllers/productController")
+const { addOrder, fetchOrders } = require("../controllers/databaseController")
 const router = express.Router()
-const admin = require("../config/firebase-config");
+const { admin } = require("../config/firebase-config");
 const jwt = require("jsonwebtoken")
 const verifyToken = require("../middleware/tokenVerification"); // Ensure correct import
 
@@ -23,7 +24,7 @@ router.post("/login", async (req, res) => {
 
     // Generate JWT using user credentials:
     console.log("ExpiresIN: " + process.env.JWT_Expiration);
-    const JTWToken = jwt.sign({ decodedToken: verifiedToken, userID: token}, process.env.JWT_SECRET, { expiresIn: process.env.JWT_Expiration});
+    const JTWToken = jwt.sign({ decodedToken: verifiedToken, userID: token }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_Expiration });
     // Set the JWT in an HTTPOnly Cookie
     res.cookie("authToken", JTWToken, {
       httpOnly: true,
@@ -32,12 +33,12 @@ router.post("/login", async (req, res) => {
       maxAge: process.env.Cookie_Expiration
     });
 
-    res.status(200).json({ message: "Login Successfull", user: decodedToken});
+    res.status(200).json({ message: "Login Successfull", user: decodedToken });
   })
-  .catch((error) => {
-    res.status(401).json({ message: "Invalid token", error });
-    return
-  });
+    .catch((error) => {
+      res.status(401).json({ message: "Invalid token", error });
+      return
+    });
 });
 
 router.post("/logout", (req, res) => {
@@ -56,15 +57,15 @@ router.get("/userID", (req, res) => {
   console.log(`CHECK THIS FUNCTION IF YOU SEE MESSAGE - router.js`);
   // Fetch token from cookies
   const token = req.cookies.authToken;
-  if (!token) return res.status(401).json({ message: "No Token (router)"});
+  if (!token) return res.status(401).json({ message: "No Token (router)" });
   try {
     // Verify jwt token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     return res.status(200).send({ userID: decoded.userID });
-} catch (error) {
-  console.error("Token verification failed:", error.message);
-  return res.status(403).json({ message: "Forbidden - Invalid Token" });
-}
+  } catch (error) {
+    console.error("Token verification failed:", error.message);
+    return res.status(403).json({ message: "Forbidden - Invalid Token" });
+  }
 });
 
 router.get("/products", (req, res) => {
@@ -77,7 +78,7 @@ router.get("/products", (req, res) => {
   }
 });
 
-router.post("/webhook", express.raw({type: "application/json"}), async (req, res) => {  // Fetches data from stripe after a successfull payment and sends data to FE
+router.post("/webhook", express.raw({ type: "application/json" }), async (req, res) => {  // Fetches data from stripe after a successfull payment and sends data to FE
   let event = req.body;
   if (endpointSecret) {
     const signature = req.headers["stripe-signature"];
@@ -95,10 +96,9 @@ router.post("/webhook", express.raw({type: "application/json"}), async (req, res
 
   if (event.type === "checkout.session.completed") {
     paymentIntent = event.data.object;
-
     try {
       const fullSession = await stripe.checkout.sessions.retrieve(paymentIntent.id, { expand: ['line_items'] });
-      const orderDetails = {
+      const orderDetails = { // All the info
         userId: paymentIntent?.metadata?.userId,
         orderId: paymentIntent.metadata.orderId,
         email: paymentIntent?.customer_details?.email,
@@ -107,24 +107,33 @@ router.post("/webhook", express.raw({type: "application/json"}), async (req, res
         totalAmount: paymentIntent.amount_total / 100,
         paymentStatus: paymentIntent.payment_status,
         status: paymentIntent.status,
-  
+
         items: fullSession.line_items.data.map((item) => ({
           name: item.description,
           quantity: item.quantity,
           price: item.price.unit_amount / 100
         })),
       }
-      console.log(orderDetails);
-
-
-
+      await addOrder(orderDetails, paymentIntent?.metadata?.orderId); // Add the order to the firebase database
     } catch (error) {
       console.error(`Error retrieving session` + error.message);
       res.status(400).send(`Internal server error`);
     }
   }
-  res.status(200).send("Success");
+  res.status(200).send({ message: "Order Successfully added" });
 })
 
+router.get("/orders", verifyToken, async (req, res) => {
+  try {
+    const response = await fetchOrders(req.query?.userId);
+    if (response) {
+      res.status(200).send({ data: response });
+    } else {
+      res.status(400).send({ message: `Server failed to fetch user orders` })
+    }
+  } catch (error) {
+    console.error(`Error fetching orders in router: ${error}`)
+  }
+})
 
 module.exports = router
