@@ -1,7 +1,7 @@
 import { createContext, useState, useEffect, useContext } from "react";
 import { db, auth } from "../config/firebase";
 import { onAuthStateChanged } from "firebase/auth"
-import { doc, setDoc, collection, getDocs, query, getDoc, updateDoc } from "firebase/firestore"
+import { doc, setDoc } from "firebase/firestore"
 import { UserContext } from "./AuthContext";
 
 export const DBContext = createContext();
@@ -38,55 +38,6 @@ export const DBContextProvider = ({ children }) => {
         getProducts();
     }, [])
 
-    const getStuff = async () => {
-        const product = fetch("https://api.escuelajs.co/api/v1/products");
-        await product.then(response => response.json()).then(items => { data = items });
-        console.log("Successfully fetches products");
-    }
-
-    const maxQuota = async () => {
-        const product = fetch("https://api.escuelajs.co/api/v1/products");
-        await product.then(response => response.json()).then(items => { console.log(items) });
-    }
-
-    const addProduct = async (product) => {
-        try {
-            await setDoc(doc(db, "products", `${product.id}`), product);
-            console.log("added item!");
-        } catch (error) {
-            console.error(error);
-            console.log("Error in adding product");
-        }
-    }
-
-    const addAllProducts = async () => {
-        let happend = false;
-        try {
-            if (!happend) {
-                await getStuff();
-                data.forEach(product => {
-                    addProduct(product);
-                });
-                console.log("Successfully added all products");
-                happend = true;
-            }
-        } catch (error) {
-            console.error(error);
-            console.log("error adding all products");
-        }
-    }
-
-    const fetchAllProducts = async () => {
-        try {
-            const q = query(collection(db, "products"));
-            const response = await getDocs(q);
-            setProducts(response);
-        } catch (error) {
-            console.error(error);
-            console.log("error in fetching all products");
-        }
-    }
-
     const fetchProductsBackend = async () => { // Getting the product list that the backend has stored, includes stock.
         try {
             const response = await fetch("http://localhost:4000/products", {
@@ -104,26 +55,27 @@ export const DBContextProvider = ({ children }) => {
         }
     }
 
-    const fetchFavoriteProducts = async (uid) => {
+    const fetchFavoriteProducts = async (uid) => { 
         try {
-            if (uid) {
-                // Construct a reference to the document containing ProductIDs for the user
-                const favoritesRef = doc(db, "favorites", `${uid}`);
-
-                // Get the document snapshot
-                const docSnap = await getDoc(favoritesRef);
-
-                // Check if the document exists
-                if (docSnap.exists()) {
-                    // Extract the ProductIDs array from the snapshot data
-                    const productIDs = docSnap.data();
-                    setCurrentFavorites(productIDs);
-                    console.log("Successfully fetched favorites from database");
-                    return productIDs; // Return the array
-                } else {
-                    console.log("Document does not exist");
-                    return []; // Return an empty array if the document does not exist
+            if (uid) { // If logged in:
+                try {
+                    const response = await fetch(`http://localhost:4000/favoriteProducts?userId=${user.uid}`, { // Get favorite products of the user
+                        method: "GET",
+                        credentials: "include",
+                    });
+                    if (response.ok) { // If no problems, add the favorites to the users FE by updating the state.
+                        const productIDs = await response.json();
+                        setCurrentFavorites(productIDs.data);
+                        console.log("Successfully fetched favorites to the user");
+                        return productIDs.data; // { ProductIDs: ["1", "2", "3"]}
+                    } else {
+                        const data = await response.json();
+                        console.log(`Server error - fetching favorites: ${data.message}`)
+                    }
+                } catch (error) {
+                    console.error(`Error occured during fetching of favorites: ${error}`)
                 }
+
             }
         } catch (error) {
             console.error("Error fetching favorite products:", error);
@@ -136,19 +88,27 @@ export const DBContextProvider = ({ children }) => {
     const addProductFavorite = async (favoritesArray) => {
         try {
             if (user.uid) {
-                setCurrentFavorites(favoritesArray);
-                const userRef = doc(db, "favorites", `${user.uid}`)
-                await setDoc(userRef, {
-                    ProductIDs: favoritesArray
+                const response = await fetch("http://localhost:4000/addFavoriteProducts", { // Update the favorite products of the user
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        data: favoritesArray,
+                        userId: user.uid,
+                    })
                 });
-                console.log("Updated favorites to " + favoritesArray);
+                if (response) { // If successfull, update the favorites on the FE
+                    setCurrentFavorites(favoritesArray);
+                }
             }
         } catch (error) {
             console.error("Error adding product ID to favorites:", error);
         }
     }
 
-    const fetchProductsSameCategory = (productID) => {
+    const fetchProductsSameCategory = (productID) => { // * No BE required, as No calls for DB
         const currentItem = products.find(item => item.id === productID);
         const result = products.filter(product => {
             if (product.category.id === currentItem?.category.id && product.id !== currentItem.id) {
@@ -209,12 +169,31 @@ export const DBContextProvider = ({ children }) => {
                 console.log(`Order data failed: ${data.message}`);
             }
         } catch (error) {
-            console.error(`Error occured during fetching of orders: ${error}` )
+            console.error(`Error occured during fetching of orders: ${error}`)
         }
     }
 
+    const fetchFavorites = async () => {
+        try {
+            const response = await fetch(`http://localhost:4000/favoriteProducts?userId=${user.uid}`, {
+                method: "GET",
+                credentials: "include",
+            });
+            if (response.ok) {
+                const data = await response.json();
+                return data.data; // { ProductIDs: ["1", "2", "3"]}
+            } else {
+                const data = await response.json();
+                console.log(`Server error - fetching favorites: ${data.message}`)
+            }
+        } catch (error) {
+            console.error(`Error occured during fetching of favorites: ${error}`)
+        }
+    }
+    
+
     // ! Syncing favorites from DB, turned off to prevent excess firebase calls. 
-    /* useEffect(() => {
+     /* useEffect(() => {
         const getFavorites = async () => {
             const response = await fetchFavoriteProducts(user.uid); // Getting favorites from DB.
         }
@@ -222,7 +201,7 @@ export const DBContextProvider = ({ children }) => {
     }, [user]); */
 
     return (
-        <DBContext.Provider value={{ products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory, addOrder, fetchOrders }}>
+        <DBContext.Provider value={{ products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory, addOrder, fetchOrders, fetchFavorites }}>
             {children}
         </DBContext.Provider>
     )

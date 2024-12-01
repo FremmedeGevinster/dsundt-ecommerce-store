@@ -3,7 +3,7 @@ const express = require("express")
 const { createCheckoutSession } = require("../controllers/checkoutController")
 const { checkAvailabilityOfOrder } = require("../middleware/checkAvailability")
 const { fetchCurrentProducts } = require("../controllers/productController")
-const { addOrder, fetchOrders } = require("../controllers/databaseController")
+const { addOrder, fetchOrders, fetchFavorites, updateFavorite } = require("../controllers/databaseController")
 const router = express.Router()
 const { admin } = require("../config/firebase-config");
 const jwt = require("jsonwebtoken")
@@ -133,6 +133,24 @@ router.get("/orders", verifyToken, async (req, res) => {
     }
   } catch (error) {
     console.error(`Error fetching orders in router: ${error}`)
+  }
+})
+
+router.get("/favoriteProducts", verifyToken, async (req, res) => {
+  const response = await fetchFavorites(req.query.userId);
+  if (response) {
+    res.status(200).send({ data: response })
+  } else {
+    res.status(400).send({ message: `Internal server error - Failure to fetch favorites` })
+  }
+})
+
+router.post("/addFavoriteProducts", async (req, res) => { // ! VERIFY ACCOUNT FIRST
+  const response = await updateFavorite(req.body.data, req.body.userId);
+  if (response) {
+    res.status(200).send({ message: `Successfully updated favorite products` })
+  } else {
+    res.status(400).send({ message: `Internal Server Error - Failed to update favorites` })
   }
 })
 

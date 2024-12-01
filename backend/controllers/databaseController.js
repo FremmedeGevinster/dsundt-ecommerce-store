@@ -1,8 +1,9 @@
 const { db } = require("../config/firebase-config")
 
-const addOrder = async (inputData, orderId) => {
+// ! Real world scenario: would add more functions to add and fetch products from the BE, but not neccessary in this use case.
+
+const addOrder = async (inputData, orderId) => { // Adding order to the DB, takes in full order details.
     try {
-        console.log("Trying to update orders the the user");
         let data = {}
         data[orderId] = inputData
         const orderRef = db.collection('orders').doc(inputData?.userId);
@@ -14,7 +15,19 @@ const addOrder = async (inputData, orderId) => {
     }
 }
 
-const fetchOrders = async (userId) => {
+const updateFavorite = async (favoritesArray, userId) => { // Updates the favorite of the user: Overwrites whatever is already there
+    try {
+        const favoriteRef = db.collection("favorites").doc(userId);
+        let data = {}
+        data["ProductIDs"] = favoritesArray
+        await favoriteRef.set(data);
+        return "ok";
+    } catch (error) {
+        console.error(`Error updating favorites of user: ${error}`)
+    }
+}
+
+const fetchOrders = async (userId) => { // Fetching orders of the user and returning the data
     try {
         const orderRef = db.collection('orders').doc(userId);
         const userDoc = await orderRef.get();
@@ -29,4 +42,21 @@ const fetchOrders = async (userId) => {
     }
 }
 
-module.exports = { addOrder, fetchOrders }
+const fetchFavorites = async (userId) => { // Fetches favorites of the user and returns the productIDs
+    try {
+        const favoritesRef = db.collection('favorites').doc(userId);
+        const docSnap = await favoritesRef.get();
+        if (docSnap.exists) {
+          const productIDs = docSnap.data();
+          return productIDs;
+        } else {
+            console.log("Error: Look at fetchfavorites in dbCon");
+            return;
+        }
+      } catch (error) {
+        console.error("Error fetching favorites: " + error);
+        return;
+      }
+}
+
+module.exports = { addOrder, fetchOrders, fetchFavorites, updateFavorite }

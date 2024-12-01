@@ -12,7 +12,7 @@ import Hero from "../pictures/HeroPicture.jpeg"
 function Home() {
   const DBCon = useContext(DBContext);
   const navigate = useNavigate();
-  const { products, addOrder, fetchOrders } = DBCon;
+  const { products, addOrder, fetchOrders, fetchFavorites, addProductFavorite } = DBCon;
 
   const handleNavigation = (categoryQuery) => {
     window.scrollTo({ top: 0, left: 0, behavior: "smooth"})
@@ -22,7 +22,7 @@ function Home() {
   return (
 
     <>
-      <div onClick={() => fetchOrders()}>TEST</div>
+      <div onClick={() => addProductFavorite(["4", "3", "44", "33", "8", "5"])}>TEST</div>
       <div className='HeroSection flex px-0 py-0 md:px-10 md:py-10 justify-center'>
         <div className="topSection flex items-center justify-center w-full max-w-[1200px] flex-col md:flex-row">
           <div className="leftSide sm:w-[35%] md:w-[50%] w-[100%] flex flex-col md:items-start items-center gap-12 md:gap-8 z-[5] absolute md:relative">
