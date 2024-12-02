@@ -193,7 +193,7 @@ export const DBContextProvider = ({ children }) => {
     
 
     // ! Syncing favorites from DB, turned off to prevent excess firebase calls. 
-     /* useEffect(() => {
+     /* useEffect(() => { // Can in theory check currenet favorites and prevent update (setCurrentFavorites) for better UX
         const getFavorites = async () => {
             const response = await fetchFavoriteProducts(user.uid); // Getting favorites from DB.
         }

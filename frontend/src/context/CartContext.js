@@ -13,33 +13,42 @@ export const CartContectProvider = ({ children }) => {
     const [counter, setCounter] = useState(0);
     const [hasRan, setHasRan] = useState(false)
 
-    useEffect(() => {
-        const currentSaved = localStorage?.getItem("lastCart");
-        if (currentSaved?.length > 0) { // If something exists from before, update cart
-            const data = JSON.parse(currentSaved);
-            setCart(data);
-            let counter = 0;
-            let total = 0;
-            data?.forEach(item => {
-                counter += item.amount;
-                total += item.amount*item.price;
-            });
-            setCounter(counter);
-            setTotal(total);
-        }
-    }, [])
-
-    useEffect(() => {
-        if (!hasRan) {
-            if (cart?.length === 0) {
-                return;
-            } else {
-                localStorage.setItem("lastCart", JSON.stringify(cart));
+    useEffect(() => { // When user is logged in, fetch their favorites from localstorage to display. Can let BE do this alone, but this application focueses on Localstorage for favorites, as it is quicker, although it is updated through BE afterwards to make sure its synced. (Localstorage updates, then its updated on DB)
+        if (user) { 
+            const currentSaved = localStorage?.getItem(`cart ${user?.uid}`);
+            if (currentSaved?.length > 0) { // If something exists from before, update cart
+                const data = JSON.parse(currentSaved);
+                console.log("setting data as: " + data);
+                setCart(data);
+                let counter = 0;
+                let total = 0;
+                data?.forEach(item => {
+                    counter += item.amount;
+                    total += item.amount * item.price;
+                });
+                setCounter(counter);
+                setTotal(total);
             }
         } else {
-            localStorage.setItem("lastCart", JSON.stringify(cart));
+            setCart([]);
+            setCounter(0);
+            setTotal(0);
         }
-        setHasRan(true);
+    }, [user])
+
+    useEffect(() => { // When cart changes for the user, update the localstorage to keep track of current cart. Only removed when user removes items from cart or purchases said items.
+        if (user) {
+            if (!hasRan) {
+                if (cart?.length === 0) {
+                    return;
+                } else {
+                    localStorage.setItem(`cart ${user.uid}`, JSON.stringify(cart));
+                }
+            } else {
+                localStorage.setItem(`cart ${user.uid}`, JSON.stringify(cart));
+            }
+            setHasRan(true);
+        }
     }, [cart])
 
     const updateLocalStorage = () => {
