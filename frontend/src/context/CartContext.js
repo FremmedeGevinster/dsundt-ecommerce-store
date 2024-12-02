@@ -37,7 +37,7 @@ export const CartContectProvider = ({ children }) => {
     }, [user])
 
     useEffect(() => { // When cart changes for the user, update the localstorage to keep track of current cart. Only removed when user removes items from cart or purchases said items.
-        if (user) {
+        if (user?.uid) {
             if (!hasRan) {
                 if (cart?.length === 0) {
                     return;
@@ -180,8 +180,14 @@ export const CartContectProvider = ({ children }) => {
         }
     }
 
+    const resetCart = () => {
+        setCart([]);
+        setTotal(0);
+        setCounter(0);
+    }
+
     return (
-        <CartContext.Provider value={{ addToCart, removeFromCart, subtractFromCart, incrementCartProduct, total, counter, cart, payment, fetchCartItems }}>
+        <CartContext.Provider value={{ addToCart, removeFromCart, subtractFromCart, incrementCartProduct, total, counter, cart, payment, fetchCartItems, resetCart }}>
             {children}
         </CartContext.Provider>
     )

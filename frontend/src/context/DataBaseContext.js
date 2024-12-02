@@ -136,7 +136,7 @@ export const DBContextProvider = ({ children }) => {
     // ! TESTING FUNCTIONS:
 
 
-    const addOrder = async () => {
+    /* const addOrder = async () => {
         try {
             const response = await fetch("http://localhost:4000/addOrder", {
                 method: "POST",
@@ -153,7 +153,7 @@ export const DBContextProvider = ({ children }) => {
         } catch (error) {
             console.log("Error occured adding order: " + error);
         }
-    }
+    } */
 
     const fetchOrders = async () => {
         try {
@@ -164,33 +164,16 @@ export const DBContextProvider = ({ children }) => {
             if (response.ok) {
                 const data = await response.json();
                 console.log(`ORDER DATA FETCHED SUCCESSFULLY: ${data.data}`);
+                return data.data;
             } else {
                 const data = await response.json();
                 console.log(`Order data failed: ${data.message}`);
+                return null;
             }
         } catch (error) {
             console.error(`Error occured during fetching of orders: ${error}`)
         }
     }
-
-    const fetchFavorites = async () => {
-        try {
-            const response = await fetch(`http://localhost:4000/favoriteProducts?userId=${user.uid}`, {
-                method: "GET",
-                credentials: "include",
-            });
-            if (response.ok) {
-                const data = await response.json();
-                return data.data; // { ProductIDs: ["1", "2", "3"]}
-            } else {
-                const data = await response.json();
-                console.log(`Server error - fetching favorites: ${data.message}`)
-            }
-        } catch (error) {
-            console.error(`Error occured during fetching of favorites: ${error}`)
-        }
-    }
-    
 
     // ! Syncing favorites from DB, turned off to prevent excess firebase calls. 
      /* useEffect(() => { // Can in theory check currenet favorites and prevent update (setCurrentFavorites) for better UX
@@ -201,7 +184,7 @@ export const DBContextProvider = ({ children }) => {
     }, [user]); */
 
     return (
-        <DBContext.Provider value={{ products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory, addOrder, fetchOrders, fetchFavorites }}>
+        <DBContext.Provider value={{ products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory, fetchOrders }}>
             {children}
         </DBContext.Provider>
     )

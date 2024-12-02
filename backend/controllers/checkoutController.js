@@ -27,7 +27,7 @@ exports.createCheckoutSession = async (req, res) => {
                     quantity: item.amount, 
                 }
             }),
-            success_url: `${process.env.CLIENT_URL}/orders`,
+            success_url: `${process.env.CLIENT_URL}/orders?clear`,
             cancel_url: `${process.env.CLIENT_URL}/cart`,
             metadata: {
                 userId: req.headers.authorization.split(" ")[1],

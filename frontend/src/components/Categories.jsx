@@ -6,7 +6,6 @@ import { useLocation } from 'react-router-dom';
 
 
 function Categories({ category, search = "" }) {
-
   const DBCon = useContext(DBContext);
   const { products } = DBCon;
 

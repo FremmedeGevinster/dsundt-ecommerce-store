@@ -145,7 +145,7 @@ router.get("/favoriteProducts", verifyToken, async (req, res) => {
   }
 })
 
-router.post("/addFavoriteProducts", async (req, res) => { // ! VERIFY ACCOUNT FIRST
+router.post("/addFavoriteProducts", verifyToken, async (req, res) => { 
   const response = await updateFavorite(req.body.data, req.body.userId);
   if (response) {
     res.status(200).send({ message: `Successfully updated favorite products` })
