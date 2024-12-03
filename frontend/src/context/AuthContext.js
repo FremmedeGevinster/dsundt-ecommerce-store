@@ -10,12 +10,11 @@ export const AuthContextProvider = ({children}) => {
     const [token, setToken] = useState("")
     const [error, setError] = useState("")
 
-    useEffect(() => {
+    useEffect(() => { // On mount keep user login/logout updated
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
                 console.log("Setting user as: " + currentUser);
                 setUser(currentUser);
-                console.log("id: " + currentUser.uid);
             } else {
                 console.log("Setting user as none");
                 setUser(false);
@@ -26,9 +25,9 @@ export const AuthContextProvider = ({children}) => {
         }
     }, []);
 
-    const logout = async () => {
+    const logout = async () => { // Logs out the user
         try {
-            const response = await fetch("http://localhost:4000/logout", {
+            const response = await fetch("http://localhost:4000/logout", { // Clears cookies (could maybe just be done FE?)
                 method: "POST",
                 credentials: "include",
             });
@@ -45,11 +44,11 @@ export const AuthContextProvider = ({children}) => {
 
     }
 
-    const updateUserInfo = async (object) => {
+    const updateUserInfo = async (object) => { // ? Not in use
         return updateProfile(user, object)
     }
 
-    const googleLogin = async () => {
+    const googleLogin = async () => { // Logs in user with google
         try {
             // Fetch userIDtoken for firebase authentication
             const userCredential = await signInWithPopup(auth, provider);

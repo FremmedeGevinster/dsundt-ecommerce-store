@@ -6,7 +6,7 @@ const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
 const products = fetchCurrentProducts();
 
-exports.createCheckoutSession = async (req, res) => {
+exports.createCheckoutSession = async (req, res) => { // Creates a checkout session using stripe
     try {
         const uniqueId = uuidv4();
 
@@ -27,9 +27,9 @@ exports.createCheckoutSession = async (req, res) => {
                     quantity: item.amount, 
                 }
             }),
-            success_url: `${process.env.CLIENT_URL}/orders?clear`,
-            cancel_url: `${process.env.CLIENT_URL}/cart`,
-            metadata: {
+            success_url: `${process.env.CLIENT_URL}/orders?clear`, // Sends user to this url after success
+            cancel_url: `${process.env.CLIENT_URL}/cart`, // Sends user here after success
+            metadata: { // Sends metadata for webhook 
                 userId: req.headers.authorization.split(" ")[1],
                 orderId: uniqueId,
             },

@@ -1157,6 +1157,8 @@ let products = [
         "amount": 5
     }
 ]
+// ! Product solution for this project to reduce api calls. 
+// * Would simply add products and functions to update the product availability etc for a real-world site.
 
 const checkAvailability  = (id) => { // Returns how many items are availible of a certain item (from its ID).
     try {
@@ -1196,11 +1198,7 @@ const changeProductAmount = (id, amount) => { // Returns a new Array of products
     }
 }
 
-const updateCurrentProducts = (newProducts) => {
-    products = newProducts;
-}
-
-const fetchCurrentProducts = () => {
+const fetchCurrentProducts = () => { // Fetches the current products from the BE (Just hardcoded for this project)
     return products;
 }
 

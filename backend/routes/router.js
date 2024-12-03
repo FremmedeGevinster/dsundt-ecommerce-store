@@ -12,8 +12,7 @@ const verifyToken = require("../middleware/tokenVerification"); // Ensure correc
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY)
 const endpointSecret = process.env.ENDPOINT_SECRET
 
-// Handle user login
-router.post("/login", async (req, res) => {
+router.post("/login", async (req, res) => { // Handling the user login
 
   const { token } = req.body; // fetch idToken of the user.
   let verifiedToken;
@@ -41,20 +40,18 @@ router.post("/login", async (req, res) => {
     });
 });
 
-router.post("/logout", (req, res) => {
-  // Clear cookies when logging out
+router.post("/logout", (req, res) => { // Clears the cookie
   res.clearCookie("authToken");
   res.status(200).json({ message: "Logout successful - Cookie cleared" });
 });
 
-router.post("/create-checkout-session", verifyToken, checkAvailabilityOfOrder, createCheckoutSession);
+router.post("/create-checkout-session", verifyToken, checkAvailabilityOfOrder, createCheckoutSession); // Creating the checkoutSession, checks user and availability of items first.
 
-router.get('/check-auth', verifyToken, (req, res) => {
+router.get('/check-auth', verifyToken, (req, res) => { // Checks if the user is authenticated
   res.status(200).json({ message: 'User is authenticated' });
 });
 
-router.get("/userID", (req, res) => {
-  console.log(`CHECK THIS FUNCTION IF YOU SEE MESSAGE - router.js`);
+router.get("/userID", (req, res) => { // Returns the idToken of the user
   // Fetch token from cookies
   const token = req.cookies.authToken;
   if (!token) return res.status(401).json({ message: "No Token (router)" });
@@ -68,7 +65,7 @@ router.get("/userID", (req, res) => {
   }
 });
 
-router.get("/products", (req, res) => {
+router.get("/products", (req, res) => { // Returns the productlist
   const products = fetchCurrentProducts();
   try {
     res.status(200).send({ productList: products });
@@ -78,9 +75,9 @@ router.get("/products", (req, res) => {
   }
 });
 
-router.post("/webhook", express.raw({ type: "application/json" }), async (req, res) => {  // Fetches data from stripe after a successfull payment and sends data to FE
+router.post("/webhook", express.raw({ type: "application/json" }), async (req, res) => {  // Catches data sent from stripe after a successfull payment and updates order to the DB
   let event = req.body;
-  if (endpointSecret) {
+  if (endpointSecret) { // Verifying webhook signature
     const signature = req.headers["stripe-signature"];
     try {
       event = stripe.webhooks.constructEvent(
@@ -94,11 +91,11 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
     }
   }
 
-  if (event.type === "checkout.session.completed") {
+  if (event.type === "checkout.session.completed") { // On order success add orderdata to the database
     paymentIntent = event.data.object;
     try {
       const fullSession = await stripe.checkout.sessions.retrieve(paymentIntent.id, { expand: ['line_items'] });
-      const orderDetails = { // All the info
+      const orderDetails = { 
         userId: paymentIntent?.metadata?.userId,
         orderId: paymentIntent.metadata.orderId,
         email: paymentIntent?.customer_details?.email,
@@ -123,7 +120,7 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
   res.status(200).send({ message: "Order Successfully added" });
 })
 
-router.get("/orders", verifyToken, async (req, res) => {
+router.get("/orders", verifyToken, async (req, res) => { // Returns the orders of the current user
   try {
     const response = await fetchOrders(req.query?.userId);
     if (response) {
@@ -136,7 +133,7 @@ router.get("/orders", verifyToken, async (req, res) => {
   }
 })
 
-router.get("/favoriteProducts", verifyToken, async (req, res) => {
+router.get("/favoriteProducts", verifyToken, async (req, res) => { // Returns the favorite produtcs of the current user
   const response = await fetchFavorites(req.query.userId);
   if (response) {
     res.status(200).send({ data: response })
@@ -145,7 +142,7 @@ router.get("/favoriteProducts", verifyToken, async (req, res) => {
   }
 })
 
-router.post("/addFavoriteProducts", verifyToken, async (req, res) => { 
+router.post("/addFavoriteProducts", verifyToken, async (req, res) => { // Updates user favorites in DB
   const response = await updateFavorite(req.body.data, req.body.userId);
   if (response) {
     res.status(200).send({ message: `Successfully updated favorite products` })

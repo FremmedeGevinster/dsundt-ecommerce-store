@@ -1,6 +1,6 @@
 const { fetchCurrentProducts, checkAvailability } = require("../controllers/productController");
 
-const checkAvailabilityOfOrder = (req, res, next) => {
+const checkAvailabilityOfOrder = (req, res, next) => { // Middleware to check availability of the order
     const requestItems = req.body.items;
     const currentProducts = fetchCurrentProducts();
     
@@ -18,7 +18,7 @@ const checkAvailabilityOfOrder = (req, res, next) => {
             }
         } else {
             console.log(`No such item - (checkAvailability backend)`);
-            return;
+            return res.status(400).json({ message: "No such item found while checking availability" });
         }
     }
 

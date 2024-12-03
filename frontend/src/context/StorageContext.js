@@ -1,13 +1,9 @@
-import { createContext, useContext, useEffect } from "react";
-import { getDownloadURL, getStorage, ref, uploadBytes, uploadString } from "firebase/storage";
-import { UserContext } from "./AuthContext";
+import { createContext } from "react";
+import { getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage";
 
 export const StorageContext = createContext();
 
-export const StorageContextProvider = ({children}) => {
-
-    const context = useContext(UserContext);
-    const { user } = context;
+export const StorageContextProvider = ({children}) => { // ! Not in use at the moment
 
     const storage = getStorage();
 

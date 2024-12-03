@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { UserContext } from '../context/AuthContext'
 import { StorageContext } from '../context/StorageContext';
 
-function Account() {
+function Account() { // ! Most of functions not in use, account page not setup.
 
   const [file, setFile] = useState("");
 

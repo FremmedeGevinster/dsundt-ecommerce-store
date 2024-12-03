@@ -6,7 +6,7 @@ export const CartContext = createContext();
 export const CartContectProvider = ({ children }) => {
 
     const authCon = useContext(UserContext);
-    const { token, user } = authCon
+    const { user } = authCon
 
     const [cart, setCart] = useState([]);
     const [total, setTotal] = useState(0);
@@ -14,7 +14,7 @@ export const CartContectProvider = ({ children }) => {
     const [hasRan, setHasRan] = useState(false)
 
     useEffect(() => { // When user is logged in, fetch their favorites from localstorage to display. Can let BE do this alone, but this application focueses on Localstorage for favorites, as it is quicker, although it is updated through BE afterwards to make sure its synced. (Localstorage updates, then its updated on DB)
-        if (user) { 
+        if (user) {
             const currentSaved = localStorage?.getItem(`cart ${user?.uid}`);
             if (currentSaved?.length > 0) { // If something exists from before, update cart
                 const data = JSON.parse(currentSaved);
@@ -51,17 +51,6 @@ export const CartContectProvider = ({ children }) => {
         }
     }, [cart])
 
-    const updateLocalStorage = () => {
-    }
-
-    const resetCounter = () => {
-        setCounter(0);
-    }
-
-    const resetTotal = () => {
-        setTotal(0);
-    }
-
     const payment = (setError) => {
         if (user) {
             const cartItems = fetchCartItems();
@@ -93,7 +82,7 @@ export const CartContectProvider = ({ children }) => {
 
     }
 
-    const fetchCartItems = () => {
+    const fetchCartItems = () => { // Returns list of objects with id and amount based on cart
         try {
             const result = cart.map(item => ({
                 id: item.id,
@@ -106,13 +95,13 @@ export const CartContectProvider = ({ children }) => {
 
     }
 
-    function addToCart(product) {
+    function addToCart(product) { // Adds the product to cart
         const foundItem = cart.find(item => item.id === product.id);
         if (foundItem) { // Item exist in cart
             const updatedCart = cart.map(item => { // Loop current cart
-                if (item.id === product.id) { // increase item count on item
+                if (item.id === product.id) { // Product already in cart
                     return { ...item, amount: foundItem.amount + 1 }
-                } else { // other item in card, move on
+                } else {
                     return item;
                 };
             });
@@ -122,10 +111,9 @@ export const CartContectProvider = ({ children }) => {
         }
         setTotal(total + product.price);
         setCounter(counter + 1);
-        updateLocalStorage();
     }
 
-    const removeFromCart = (product) => {
+    const removeFromCart = (product) => { // Removes item from cart
         const ItemExists = cart.find(item => item.id == product.id);
         if (ItemExists) {
             const updatedCart = cart.filter(item => item.id != product.id);
@@ -137,13 +125,12 @@ export const CartContectProvider = ({ children }) => {
         }
     }
 
-    const subtractFromCart = (product) => {
+    const subtractFromCart = (product) => { // Removes 1 of the said product from the cart - if 1 left, remove it.
         const ItemExists = cart.find(item => item.id == product.id);
         if (ItemExists) {
             if (ItemExists.amount == 1) {
                 const updatedCart = cart.filter(item => item.id != product.id);
                 setCart(updatedCart);
-
             } else {
                 const updatedCart = cart.map(item => {
                     if (item.id == product.id) {
@@ -161,7 +148,7 @@ export const CartContectProvider = ({ children }) => {
         }
     }
 
-    const incrementCartProduct = (product) => {
+    const incrementCartProduct = (product) => { // Increment product amount
         const ItemExists = cart.find(item => item.id == product.id);
         if (ItemExists) {
 
@@ -180,7 +167,7 @@ export const CartContectProvider = ({ children }) => {
         }
     }
 
-    const resetCart = () => {
+    const resetCart = () => { // Resets all aspects of cart
         setCart([]);
         setTotal(0);
         setCounter(0);

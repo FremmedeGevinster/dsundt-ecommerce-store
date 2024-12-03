@@ -2,7 +2,7 @@ const { db } = require("../config/firebase-config")
 
 // ! Real world scenario: would add more functions to add and fetch products from the BE, but not neccessary in this use case.
 
-const addOrder = async (inputData, orderId) => { // Adding order to the DB, takes in full order details.
+const addOrder = async (inputData, orderId) => { // Adding order to the DB, automatic from successfull purchase.
     try {
         let data = {}
         data[orderId] = inputData
@@ -15,7 +15,7 @@ const addOrder = async (inputData, orderId) => { // Adding order to the DB, take
     }
 }
 
-const updateFavorite = async (favoritesArray, userId) => { // Updates the favorite of the user: Overwrites whatever is already there
+const updateFavorite = async (favoritesArray, userId) => { // Updates the favorite of the user: Overwrites the current array
     try {
         const favoriteRef = db.collection("favorites").doc(userId);
         let data = {}

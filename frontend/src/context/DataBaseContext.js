@@ -1,7 +1,6 @@
 import { createContext, useState, useEffect, useContext } from "react";
-import { db, auth } from "../config/firebase";
+import { auth } from "../config/firebase";
 import { onAuthStateChanged } from "firebase/auth"
-import { doc, setDoc } from "firebase/firestore"
 import { UserContext } from "./AuthContext";
 
 export const DBContext = createContext();
@@ -19,7 +18,7 @@ export const DBContextProvider = ({ children }) => {
         setHasRan(true);
     }
 
-    useEffect(() => {
+    /* useEffect(() => { // On mount - fetch favorite products of user.
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser?.uid) {
                 //fetchFavoriteProducts(currentUser.uid);
@@ -28,9 +27,9 @@ export const DBContextProvider = ({ children }) => {
         return () => {
             unsubscribe();
         }
-    }, []);
+    }, []); */
 
-    useEffect(() => {
+    useEffect(() => { // Fetches and sets the produtcs to display
         const getProducts = async () => {
             const products = await fetchProductsBackend();
             setProducts(products);
@@ -46,7 +45,7 @@ export const DBContextProvider = ({ children }) => {
             if (response.ok) { // If response, return the productlist.
                 const products = await response.json();
                 return products.productList;
-            } {
+            } else {
                 console.error("Error in fetching products from backend - DBCon");
             }
         } catch (error) {
@@ -55,7 +54,7 @@ export const DBContextProvider = ({ children }) => {
         }
     }
 
-    const fetchFavoriteProducts = async (uid) => { 
+    const fetchFavoriteProducts = async (uid) => { // Get favorite products of the user
         try {
             if (uid) { // If logged in:
                 try {
@@ -85,10 +84,10 @@ export const DBContextProvider = ({ children }) => {
 
 
 
-    const addProductFavorite = async (favoritesArray) => {
+    const addProductFavorite = async (favoritesArray) => { // Add a product to favorites
         try {
             if (user.uid) {
-                const response = await fetch("http://localhost:4000/addFavoriteProducts", { // Update the favorite products of the user
+                const response = await fetch("http://localhost:4000/addFavoriteProducts", { // Update the favorite products of the user on backend
                     method: "POST",
                     credentials: "include",
                     headers: {
@@ -108,7 +107,7 @@ export const DBContextProvider = ({ children }) => {
         }
     }
 
-    const fetchProductsSameCategory = (productID) => { // * No BE required, as No calls for DB
+    const fetchProductsSameCategory = (productID) => { // Fetches products with same category, excluding the same product
         const currentItem = products.find(item => item.id === productID);
         const result = products.filter(product => {
             if (product.category.id === currentItem?.category.id && product.id !== currentItem.id) {
