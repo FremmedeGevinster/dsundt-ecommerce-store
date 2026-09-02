@@ -24,7 +24,7 @@ function CartItem({ product, itemKey, error }) {
   useEffect(() => {
     if (user) {
       const currentList = localStorage.getItem(`${user?.uid}`);
-      if (currentList.includes(`${product.id}`)) {
+      if (currentList?.includes(`${product.id}`)) {
         setIsFav(true);
       } else {
         setIsFav(false);
@@ -107,7 +107,7 @@ function CartItem({ product, itemKey, error }) {
           </div>
           <div className="total min-w-[71px] h-[45px]">
             <h3 className='text-[16px] md:text-[18px] lg:text-[20px] font-[450]'>Total</h3>
-            <p className={`text-[12px] sm:text-[14px] md:text-[15px] text-pmOran ${product?.sale ? "h-[45px] text-center flex items-center justify-center" : ""}`}>${product?.price * product?.amount} USD</p>
+            <p className={`text-[12px] sm:text-[14px] md:text-[15px] text-pmOran ${product?.sale ? "h-[45px] text-center flex items-center justify-center" : ""}`}>${product?.sale ? product?.sale * product?.amount : product?.price * product?.amount} USD</p>
           </div>
           <RxCross2 className={`my-auto hover:cursor-pointer hover:opacity-80 active:opacity-[65%]`} size={"20px"} onClick={() => removeFromCart(product)} />
         </div>

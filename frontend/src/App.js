@@ -11,6 +11,7 @@ import Footer from "./components/Footer.jsx"
 import Favorites from "./components/Favorites.jsx";
 import Categories from "./components/Categories.jsx";
 import Orders from "./components/Orders.jsx";
+import Orderconfirmation from "./components/Orderconfirmation.jsx";
 
 function App() {
   return (
@@ -39,8 +40,13 @@ function App() {
               <Orders />
             </ProtectedRouter>
           } />
+          <Route path="/orderconfirmation" element={
+            <ProtectedRouter>
+              <Orderconfirmation />
+            </ProtectedRouter>
+          } />
         </Routes>
-        <Footer />
+        {/* <Footer /> */}
       </Router>
     </>
   );

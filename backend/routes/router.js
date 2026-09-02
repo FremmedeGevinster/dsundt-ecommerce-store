@@ -95,7 +95,8 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
     paymentIntent = event.data.object;
     try {
       const fullSession = await stripe.checkout.sessions.retrieve(paymentIntent.id, { expand: ['line_items'] });
-      const orderDetails = { 
+      console.log("Metadata: " + paymentIntent.metadata);
+      const orderDetails = {
         userId: paymentIntent?.metadata?.userId,
         orderId: paymentIntent.metadata.orderId,
         email: paymentIntent?.customer_details?.email,
@@ -108,7 +109,8 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
         items: fullSession.line_items.data.map((item) => ({
           name: item.description,
           quantity: item.quantity,
-          price: item.price.unit_amount / 100
+          price: item.price.unit_amount / 100,
+          sale: item?.sale?.unit_amount / 100,
         })),
       }
       await addOrder(orderDetails, paymentIntent?.metadata?.orderId); // Add the order to the firebase database

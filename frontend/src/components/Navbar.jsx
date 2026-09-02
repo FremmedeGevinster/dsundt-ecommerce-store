@@ -7,6 +7,7 @@ import Logo from "../pictures/Logo.png"
 import { TbCategory2, TbHeart } from "react-icons/tb";
 import { RiAccountCircleLine, RiShoppingCartLine, RiMenuFill } from "react-icons/ri";
 import { RxCross2 } from "react-icons/rx";
+import { VscChecklist } from "react-icons/vsc";
 import { MdLogout, MdLogin, MdOutlineSearch } from "react-icons/md";
 
 function Navbar() {
@@ -55,11 +56,14 @@ function Navbar() {
       <div className={`z-20 w-full h-[80px] md:h-[120px] flex items-center max-w-[1200px] mx-auto`}>
 
         <div className='leftside flex flex-row gap-8 items-center w-[50%] max-w-[600px] mx-auto'>
-          <Link to="/" className="logoContainer h-[75px] w-[75px] md:w-[110px] md:h-[110px]">
-            <img src={Logo} alt="Logo" className='object-fit h-full w-full' />
+          <Link to="/">
+            <p className='lg:text-2xl text-xl hover:opacity-60 transition-all duration-200'>HOME</p>
           </Link>
+          {/* <Link to="/" className="logoContainer h-[75px] w-[75px] md:w-[110px] md:h-[110px]">
+            <img src={Logo} alt="Logo" className='object-fit h-full w-full' />
+          </Link> */}
           <form className="searchBar max-w-[300px] sm:flex grow hidden" onSubmit={handleSearchSubmit}>
-            <input id='inputField' className='border-[2px] px-2 border-pmGray opacity-70 h-[40px] rounded-[6px] w-full' type="text" placeholder='Search' onChange={(e) => setCurrSearch(e.target.value)} />
+            <input id='inputField' className='border-[1px] px-2 border-black opacity-70 h-[40px] rounded-[4px] w-full' type="text" placeholder='Search...' onChange={(e) => setCurrSearch(e.target.value)} />
           </form>
         </div>
 
@@ -79,6 +83,10 @@ function Navbar() {
                 <Link to="/favorites" className='flex flex-row gap-2 cursor-pointer hover:cursor-pointer hover:opacity-80 active:opacity-[65%]'>
                   <TbHeart size={"30px"} />
                   <p>Favorites</p>
+                </Link>
+                <Link to="/orders" className='flex flex-row gap-2 cursor-pointer hover:cursor-pointer hover:opacity-80 active:opacity-[65%]'>
+                <VscChecklist size={"30px"}/>
+                <p>Orders</p>
                 </Link>
                 <div>
                   {user ?
@@ -117,6 +125,10 @@ function Navbar() {
               <Link to="/favorites" onClick={() => changeActive()} className='Favorites flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
                 <TbHeart size={"35px"} />
                 <p className='text-[18px] tracking-[1px]'>Favorites</p>
+              </Link>
+              <Link to="/orders" onClick={() => changeActive()} className='Orders flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
+                <VscChecklist size={"35px"} />
+                <p className='text-[18px] tracking-[1px]'>My Orders</p>
               </Link>
               <Link to="/cart" onClick={() => changeActive()} className='Cart flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
                 <RiShoppingCartLine size={"35px"} />

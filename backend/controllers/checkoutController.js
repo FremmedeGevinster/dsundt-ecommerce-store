@@ -1,6 +1,6 @@
 require("dotenv").config()
-const {fetchCurrentProducts} = require("../controllers/productController")
-const {v4: uuidv4} = require("uuid");
+const { fetchCurrentProducts } = require("../controllers/productController")
+const { v4: uuidv4 } = require("uuid");
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
@@ -22,13 +22,13 @@ exports.createCheckoutSession = async (req, res) => { // Creates a checkout sess
                             name: storeItem.title,
                             images: storeItem.images,
                         },
-                        unit_amount: storeItem.price * 100
+                        unit_amount: storeItem.sale ? storeItem.sale * 100 : storeItem.price * 100,
                     },
-                    quantity: item.amount, 
+                    quantity: item.amount,
                 }
             }),
             success_url: `${process.env.CLIENT_URL}/orders?clear`, // Sends user to this url after success
-            cancel_url: `${process.env.CLIENT_URL}/cart`, // Sends user here after success
+            cancel_url: `${process.env.CLIENT_URL}/cart`, // Sends user here after cancel
             metadata: { // Sends metadata for webhook 
                 userId: req.headers.authorization.split(" ")[1],
                 orderId: uniqueId,
@@ -37,6 +37,6 @@ exports.createCheckoutSession = async (req, res) => { // Creates a checkout sess
         })
         res.json({ url: session.url })
     } catch (e) {
-        res.status(500).json({error: e.message})
+        res.status(500).json({ error: e.message })
     }
 }

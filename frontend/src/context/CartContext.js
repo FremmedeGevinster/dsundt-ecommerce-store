@@ -21,18 +21,14 @@ export const CartContectProvider = ({ children }) => {
                 console.log("setting data as: " + data);
                 setCart(data);
                 let counter = 0;
-                let total = 0;
                 data?.forEach(item => {
                     counter += item.amount;
-                    total += item.amount * item.price;
                 });
                 setCounter(counter);
-                setTotal(total);
             }
         } else {
             setCart([]);
             setCounter(0);
-            setTotal(0);
         }
     }, [user])
 
@@ -51,18 +47,27 @@ export const CartContectProvider = ({ children }) => {
         }
     }, [cart])
 
+    useEffect(() => {
+        const newTotal = (cart ?? []).reduce((accumulator, item) => {
+            const price = item?.sale ? item.sale : item.price;
+            return accumulator + (price * item.amount);
+        }, 0);
+        setTotal(newTotal);
+    }, [cart]);
+
     const payment = (setError) => {
         if (user) {
             const cartItems = fetchCartItems();
             if (cartItems.length === 0) {
                 return
             }
-            fetch("/create-checkout-session", {
+            fetch("http://localhost:4000/create-checkout-session", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": "Bearer " + `${user.uid}`,
                 },
+                credentials: "include",
                 body: JSON.stringify({
                     items: cartItems
                 })
@@ -109,16 +114,16 @@ export const CartContectProvider = ({ children }) => {
         } else { // item doesnt exist in cart
             setCart([...cart, { ...product, amount: 1 }]); // adding item to cart
         }
-        setTotal(total + product.price);
+        //setTotal(total + product?.sale ? product.sale : product.price);
         setCounter(counter + 1);
     }
 
     const removeFromCart = (product) => { // Removes item from cart
-        const ItemExists = cart.find(item => item.id == product.id);
+        const ItemExists = cart.find(item => item.id === product.id);
         if (ItemExists) {
-            const updatedCart = cart.filter(item => item.id != product.id);
+            const updatedCart = cart.filter(item => item.id !== product.id);
             setCart(updatedCart);
-            setTotal(total - (product.price * product.amount));
+            //setTotal(total - (product.price * product.amount));
             setCounter(counter - product.amount);
         } else {
             console.log("No such items in cart!");
@@ -126,14 +131,14 @@ export const CartContectProvider = ({ children }) => {
     }
 
     const subtractFromCart = (product) => { // Removes 1 of the said product from the cart - if 1 left, remove it.
-        const ItemExists = cart.find(item => item.id == product.id);
+        const ItemExists = cart.find(item => item.id === product.id);
         if (ItemExists) {
-            if (ItemExists.amount == 1) {
-                const updatedCart = cart.filter(item => item.id != product.id);
+            if (ItemExists.amount === 1) {
+                const updatedCart = cart.filter(item => item.id !== product.id);
                 setCart(updatedCart);
             } else {
                 const updatedCart = cart.map(item => {
-                    if (item.id == product.id) {
+                    if (item.id === product.id) {
                         return { ...item, amount: item.amount - 1 }
                     } else {
                         return item;
@@ -141,7 +146,7 @@ export const CartContectProvider = ({ children }) => {
                 });
                 setCart(updatedCart);
             }
-            setTotal(total - product.price);
+            //setTotal(total - product.price);
             setCounter(counter - 1);
         } else {
             console.log("No such items in cart!");
@@ -149,18 +154,18 @@ export const CartContectProvider = ({ children }) => {
     }
 
     const incrementCartProduct = (product) => { // Increment product amount
-        const ItemExists = cart.find(item => item.id == product.id);
+        const ItemExists = cart.find(item => item.id === product.id);
         if (ItemExists) {
 
             const updatedCart = cart.map(item => {
-                if (item.id == product.id) {
+                if (item.id === product.id) {
                     return { ...item, amount: item.amount + 1 }
                 } else {
                     return item;
                 }
             });
             setCart(updatedCart);
-            setTotal(total + product.price);
+            //setTotal(total + product?.sale ? product.sale : product.price);
             setCounter(counter + 1);
         } else {
             console.log("No such items in cart!");

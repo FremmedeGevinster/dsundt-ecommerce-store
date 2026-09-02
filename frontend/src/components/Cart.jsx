@@ -11,6 +11,7 @@ function Cart() {
     const [errorMessage, setErrorMessage] = useState("");
 
     return (
+
         <div className='px-4 sm:px-10 py-10'>
             <h2 className='text-[24px] w-[100%] max-w-[1200px] mx-auto pb-4 font-[500] flex justify-center md:block'>Shopping Cart</h2>
             <div className='flex flex-col md:flex-row max-w-[1200px] mx-auto'>
@@ -46,7 +47,7 @@ function Cart() {
                         <p className='text-[16px] text-pmOran'>${total} USD</p>
                     </div>
 
-                    <div onClick={() => payment(setErrorMessage)} className='w-full max-w-[420px] h-[50px] bg-black rounded-md text-white text-[22px] font-[500] flex items-center justify-center hover:cursor-pointer hover:opacity-80 active:opacity-[65%]'>Proceed To Checkout</div>
+                    <div onClick={() => payment(setErrorMessage)} className='button w-full max-w-[420px] h-[50px] text-[22px] font-[500] flex items-center justify-center active:opacity-[65%] select-none'>Proceed To Checkout</div>
                 </div>
             </div>
         </div>

@@ -51,7 +51,7 @@ function Product({ object, fav, handleFav, displayButton }) {
                 </div>
 
             </div>
-            {object.amount <= 0 ? <button className={`py-2 px-4 h-[30px] max-w-[140px] text-[13px] lg:text-[16px] font-[400] bg-white rounded-sm border-[1px] border-red-500 text-red-500 flex items-center justify-center ${displayButton ? "" : "hidden"}`}>Out of Stock</button> : <button className={`py-2 px-4 h-[30px] max-w-[140px] bg-black rounded-sm hover:opacity-75 active:opacity-65 text-white flex items-center justify-center ${displayButton ? "" : "hidden"}`} onClick={() => handleCart(object)}>Add to cart</button>}
+            {object.amount <= 0 ? <button className={`py-2 px-4 h-[30px] max-w-[140px] text-[13px] lg:text-[16px] font-[400] bg-white rounded-sm border-[1px] border-red-500 text-red-500 flex items-center justify-center ${displayButton ? "" : "hidden"}`}>Out of Stock</button> : <button className={`button max-h-[30px] max-w-[140px] flex items-center justify-center ${displayButton ? "" : "hidden"}`} onClick={() => handleCart(object)}>Add to cart</button>}
 
         </div>
     )

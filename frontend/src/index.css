@@ -3,9 +3,27 @@
 @tailwind utilities;
 
 :root {
-    --primary-gray: #565656;
-    --primary-orange: #D35400;
-    --font-size-sm: 14px;
-    --font-size-md: 18px;
-    --font-size-lg: 24px;
-  }
+  --primary-gray: #565656;
+  --primary-orange: #D35400;
+  --font-size-sm: 14px;
+  --font-size-md: 18px;
+  --font-size-lg: 24px;
+}
+
+.button {
+  padding: 10px 8px;
+  background-color: black;
+  border-radius: 4px;
+  color: white;
+  border-width: 1px;
+  border-color: black;
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+.button:hover {
+  color: black;
+  background-color: white;
+  cursor: pointer;
+}
