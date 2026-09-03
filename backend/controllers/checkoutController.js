@@ -27,7 +27,7 @@ exports.createCheckoutSession = async (req, res) => { // Creates a checkout sess
                     quantity: item.amount,
                 }
             }),
-            success_url: `${process.env.CLIENT_URL}/orders?clear`, // Sends user to this url after success
+            success_url: `${process.env.CLIENT_URL}/orderconfirmation?orderId=${uniqueId}`, // Sends user to this url after success
             cancel_url: `${process.env.CLIENT_URL}/cart`, // Sends user here after cancel
             metadata: { // Sends metadata for webhook 
                 userId: req.headers.authorization.split(" ")[1],

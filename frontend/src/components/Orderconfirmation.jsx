@@ -1,48 +1,53 @@
-import React from 'react'
+import React, { useContext, useState, useEffect } from 'react'
+import { doc, onSnapshot } from "firebase/firestore";
+import { db } from '../config/firebase';
+import { UserContext } from '../context/AuthContext';
+import { useSearchParams } from "react-router-dom";
 import { IoMdCheckmarkCircleOutline } from "react-icons/io";
 import { FiCreditCard } from "react-icons/fi";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { MdOutlineLocalShipping } from "react-icons/md";
 
 function Orderconfirmation() {
+    const AuthCon = useContext(UserContext);
 
-    const data = {
-        "totalAmount": 244,
-        "address": {
-            "country": "ID",
-            "city": "Kuta",
-            "state": "Bali",
-            "postal_code": "80361",
-            "line2": null,
-            "line1": "Bali Hostel"
-        },
-        "orderId": "0fecebba-4241-4b05-8f8e-bb4bde05c705",
-        "name": "Ronaldo Lugones",
-        "items": [
-            {
-                "name": "Classic Black Hooded Sweatshirt",
-                "quantity": 1,
-                "price": 79
+
+    const [searchParams] = useSearchParams();
+    const orderId = searchParams.get("orderId");
+    const { user } = AuthCon;
+
+    const [data, setData] = useState(null)
+
+    useEffect(() => { // Fetches any items from orderId URL. If no elements match, FB will automatically send any update as soon as it occurs.
+        if (!user || !orderId || data !== null) return;
+
+        const orderRef = doc(db, "orders", user.uid);
+
+        const unsubscribe = onSnapshot(
+            orderRef,
+            (snapshot) => {
+                if (!snapshot.exists()) return;
+
+                const data = snapshot.data();
+
+                const foundOrder = data[orderId];
+
+                if (foundOrder) {
+                    console.log("FOUND DATA");
+                    setData(foundOrder);
+                }
             },
-            {
-                "name": "Classic Comfort Drawstring Joggers",
-                "quantity": 1,
-                "price": 79
-            },
-            {
-                "name": "Classic Blue Baseball Cap",
-                "quantity": 1,
-                "price": 86
+            (error) => {
+                console.error("Firestore listener error:", error);
             }
-        ],
-        "userId": "4gn5uFMGLhOg0E9PWsfP4xqT7vw1",
-        "email": "test@gmail.com",
-        "paymentStatus": "paid",
-        "status": "complete"
-    }
+        );
+
+        return () => unsubscribe();
+
+    }, [user, orderId]);
 
     return (
-        <div className='flex justify-center w-full'>
+        data ? <div className='flex justify-center w-full'>
             <div className='max-w-[800px] min-w-[320px] flex justify-center flex-col gap-10 my-10 p-2'>
                 <div id='ConfirmationText' className='flex flex-col gap-3 justify-center text-center border-[1px] border-success_green rounded-[5px] p-10'>
                     <IoMdCheckmarkCircleOutline size={"60px"} color='#50C878' className='mx-auto' />
@@ -143,6 +148,16 @@ function Orderconfirmation() {
                 </div>
             </div>
         </div>
+            : // Loading screen:
+            <div className="flex flex-col items-center justify-center py-20">
+                <div className="w-12 h-12 border-4 border-gray-300 border-t-black rounded-full animate-spin"></div>
+                <p className="mt-4 text-lg font-medium">
+                    Processing your order...
+                </p>
+                <p className="mt-1 text-sm text-gray-500">
+                    Please wait while we confirm your payment.
+                </p>
+            </div>
     )
 }
 
