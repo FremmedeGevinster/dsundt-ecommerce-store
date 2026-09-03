@@ -8,6 +8,7 @@ module.exports = {
       colors: {
         pmGray: "var(--primary-gray)",
         pmOran: "var(--primary-orange)",
+        success_green: "var(--success-green)"
       },
       fontSize: {
         sm: "var(--font-size-sm)",

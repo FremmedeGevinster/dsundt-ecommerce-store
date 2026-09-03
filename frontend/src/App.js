@@ -46,7 +46,7 @@ function App() {
             </ProtectedRouter>
           } />
         </Routes>
-        {/* <Footer /> */}
+        <Footer />
       </Router>
     </>
   );
