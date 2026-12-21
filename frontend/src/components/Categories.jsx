@@ -1,197 +1,261 @@
 import React, { useState, useContext, useEffect } from 'react'
+import { useLocation } from 'react-router-dom';
+import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
+import { RxCross2 } from "react-icons/rx";
 import { DBContext } from '../context/DataBaseContext';
 import ProductContainer from './ProductContainer';
-import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
-import { useLocation } from 'react-router-dom';
 
+// Category names and the category id they have in the product data
+const CATEGORIES = [
+  { name: "All Products", id: 0 },
+  { name: "Clothes", id: 1 },
+  { name: "Electronics", id: 2 },
+  { name: "Furniture", id: 3 },
+  { name: "Tech", id: 4 },
+  { name: "Miscellaneous", id: 5 },
+];
 
-function Categories({ category, search = "" }) {
-  const DBCon = useContext(DBContext);
-  const { products } = DBCon;
+const PER_PAGE_OPTIONS = [8, 12, 16, 24];
 
-  // All Products, Clothes, Electronics, Furniture, Tech, Miscellaneous, Sale, Search
-  const [currentCategory, setCurrentCategory] = useState("All Products");
-  const [currentProducts, setCurrentProducts] = useState(products);
-  const [categoryOpen, setCategoryOpen] = useState(false);
+// Turns a category name from somewhere else (e.g. a link) into one of ours, case-insensitive
+const resolveCategory = (name) => {
+  if (name?.toLowerCase() === "sale") return "Sale";
+  const match = CATEGORIES.find((category) => category.name.toLowerCase() === name?.toLowerCase());
+  return match ? match.name : "All Products";
+};
 
-  const [productsPerPage, setProductsPerPage] = useState(8)
-  const [numberOfPages, setNumberOfPages] = useState(0)
-  const [displayProducts, setDisplayProducts] = useState([])
-  const [currentPage, setCurrentPage] = useState(0);
+// Page numbers to show, e.g. [0, 1, 2, "…", 9] (0-based)
+const getPageNumbers = (current, total) => {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i);
 
+  const pages = [0, total - 1, current - 1, current, current + 1]
+    .filter((page) => page >= 0 && page < total);
+  const unique = [...new Set(pages)].sort((a, b) => a - b);
+
+  const result = [];
+  unique.forEach((page, i) => {
+    if (i > 0 && page - unique[i - 1] > 1) result.push("…");
+    result.push(page);
+  });
+  return result;
+};
+
+function Categories() {
+  const { products } = useContext(DBContext);
   const location = useLocation();
 
-  // ? Functions
+  const [activeCategory, setActiveCategory] = useState("All Products"); // a category name, "Sale" or "Search"
+  const [searchTerm, setSearchTerm] = useState("");
+  const [perPage, setPerPage] = useState(8);
+  const [currentPage, setCurrentPage] = useState(0); // 0-based
 
-  const getCategory = (categoryId) => {
-    if (categoryId === 0) {
-      return products;
-    }
-    const result = products.filter(item => {
-      if (item.category.id === categoryId) {
-        return item;
-      }
-    });
-    return result;
-  }
-
-  const convertCategoryToID = (cat) => {
-    const category = cat?.toLowerCase();
-    switch (category) {
-      case "all products":
-        return 0;
-      case "clothes":
-        return 1
-      case "electronics":
-        return 2
-      case "furniture":
-        return 3
-      case "tech":
-        return 4
-      case "miscellaneous":
-        return 5
-    }
-
-  }
-
-  const fetchSearchQueryProducts = (search) => {
-    const result = products.filter(item => {
-      if (item?.title?.toLowerCase().includes(search?.toLowerCase())) {
-        return item
-      }
-    });
-    return result;
-  }
-
-  const handleSale = () => {
-    const result = products.filter(item => {
-      if (item.sale) {
-        return item;
-      }
-    });
-    setCurrentCategory("Sale");
-    setCurrentProducts(result);
-  }
-
-  const updatePages = () => {
-    const numberOfPages = Math.ceil(currentProducts.length / productsPerPage);
-    setNumberOfPages(numberOfPages);
-    const pageArray = [];
-    let number = 0;
-    while (number < currentProducts.length) {
-      pageArray.push(currentProducts.slice(number, number + productsPerPage))
-      number += productsPerPage;
-    }
-    setDisplayProducts(pageArray);
-  }
-
-  const incrementPage = () => {
-    if (currentPage < numberOfPages - 1) {
-      setCurrentPage(currentPage + 1);
-      window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: "smooth",
-      });
-    }
-  }
-
-  const decreasePage = () => {
-    if (currentPage > 0) {
-      setCurrentPage(currentPage - 1);
-      window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: "smooth",
-      });
-    }
-  }
-
-  const handleSearch = (currentSearch) => {
-    setCurrentCategory("Search");
-    setCurrentProducts(fetchSearchQueryProducts(currentSearch));
-  }
-
-  // ? UseEffects
-
+  // Read search / category from the link that brought us here.
+  // A plain link to /categories (e.g. from the navbar) resets to All Products.
   useEffect(() => {
-    updatePages();
-  }, [currentProducts])
-
-  useEffect(() => {
-    if (currentProducts.length < 1) {
-      setCurrentProducts(products);
+    const { search, category } = location.state || {};
+    if (search) {
+      setSearchTerm(search);
+      setActiveCategory("Search");
+    } else if (category) {
+      setSearchTerm("");
+      setActiveCategory(resolveCategory(category));
+    } else {
+      setSearchTerm("");
+      setActiveCategory("All Products");
     }
-  }, [products])
+  }, [location.key]);
 
+  // Back to the first page whenever the list changes
   useEffect(() => {
-    setCurrentCategory("All Products");
-  }, [location.state]);
-
-  useEffect(() => {
-    if (currentCategory != "Sale" && currentCategory != "Search") {
-      setCurrentProducts(getCategory(convertCategoryToID(currentCategory)));
-    }
     setCurrentPage(0);
-  }, [currentCategory])
+  }, [activeCategory, searchTerm, perPage]);
 
-  useEffect(() => {
-    if (location.state?.search) {
-      handleSearch(location.state?.search);
+  const allProducts = products || [];
+
+  // The products that belong to a category name, "Sale" or "Search"
+  const filterBy = (categoryName) => {
+    if (categoryName === "Sale") return allProducts.filter((product) => product.sale);
+    if (categoryName === "Search") {
+      return allProducts.filter((product) =>
+        product?.title?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
     }
-  }, [location.state?.search]);
+    const category = CATEGORIES.find((c) => c.name === categoryName);
+    if (!category || category.id === 0) return allProducts;
+    return allProducts.filter((product) => product?.category?.id === category.id);
+  };
 
-  useEffect(() => {
-    if (location.state?.category) {
-      setCurrentCategory(location.state?.category);
-    }
-  }, [location.state?.category]);
+  const filteredProducts = filterBy(activeCategory);
 
-  
+  // Pagination
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / perPage));
+  const page = Math.min(currentPage, totalPages - 1);
+  const start = page * perPage;
+  const end = Math.min(start + perPage, filteredProducts.length);
+  const pageProducts = filteredProducts.slice(start, end);
+
+  const goToPage = (newPage) => {
+    if (newPage < 0 || newPage >= totalPages || newPage === page) return;
+    setCurrentPage(newPage);
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  };
+
+  const clearSearch = () => {
+    setSearchTerm("");
+    setActiveCategory("All Products");
+  };
+
+  // Entries in the category list (Search only while there is a search)
+  const filterOptions = [
+    ...(searchTerm ? ["Search"] : []),
+    ...CATEGORIES.map((category) => category.name),
+    "Sale",
+  ];
+
+  const title = activeCategory === "Search" ? `Results for "${searchTerm}"` : activeCategory;
+
+  // Products not loaded yet
+  if (allProducts.length === 0) {
+    return (
+      <div className='flex justify-center py-24'>
+        <div className='h-10 w-10 animate-spin rounded-full border-[3px] border-gray-200 border-t-pmOran'></div>
+      </div>
+    );
+  }
+
+  const pageButton = 'flex h-9 min-w-[36px] items-center justify-center rounded-lg px-2 text-sm transition-colors duration-200';
 
   return (
-    <>
-      {currentProducts.length > 0 ?
-        <div className='md:px-10 px-4 py-10 flex justify-center'>
-          <div className='flex flex-col md:flex-row max-w-[1200px]'>
-            <div onClick={() => setCategoryOpen(!categoryOpen)} className="categories md:w-[235px] md:mr-10 border-t-[1px] border-b-[1px] border-black py-4 md:border-0 md:py-0">
-              <h2 className={`text-[24px] flex justify-between`}>
-                <p className='flex justify-center'>Categories</p>
-                {categoryOpen ? <p className='md:hidden h-full'>-</p> : <p className='md:hidden'>+</p>}
-              </h2>
-              <div className={`md:flex flex-col gap-2 ${categoryOpen ? "flex" : "hidden"}`}>
-                <p onClick={() => setCurrentCategory("All Products")} className={`text-[16px md:border-none md:m-0 md:pt-4 ${categoryOpen ? "flex mt-4 pt-2 border-t-[1px]" : ""} border-black hover:cursor-pointer ${currentCategory === "All Products" ? "text-black font-[500]" : "text-pmGray"}`}>{currentCategory === "All Products" ? `All Products (${currentProducts?.length})` : "All Products"}</p>
-                <p onClick={() => setCurrentCategory("Clothes")} className={`text-[16px] hover:cursor-pointer ${currentCategory === "Clothes" ? "text-black font-[500]" : "text-pmGray"}`}>{currentCategory === "Clothes" ? `Clothes (${currentProducts?.length})` : "Clothes"}</p>
-                <p onClick={() => setCurrentCategory("Electronics")} className={`text-[16px] hover:cursor-pointer ${currentCategory === "Electronics" ? "text-black font-[500]" : "text-pmGray"}`}>{currentCategory === "Electronics" ? `Electronics (${currentProducts?.length})` : "Electronics"}</p>
-                <p onClick={() => setCurrentCategory("Furniture")} className={`text-[16px] hover:cursor-pointer ${currentCategory === "Furniture" ? "text-black font-[500]" : "text-pmGray"}`}>{currentCategory === "Furniture" ? `Furniture (${currentProducts?.length})` : "Furniture"}</p>
-                <p onClick={() => setCurrentCategory("Tech")} className={`text-[16px] hover:cursor-pointer ${currentCategory === "Tech" ? "text-black font-[500]" : "text-pmGray"}`}>{currentCategory === "Tech" ? `Tech (${currentProducts?.length})` : "Tech"}</p>
-                <p onClick={() => setCurrentCategory("Miscellaneous")} className={`text-[16px] hover:cursor-pointer ${currentCategory === "Miscellaneous" ? "text-black font-[500]" : "text-pmGray"}`}>{currentCategory === "Miscellaneous" ? `Miscellaneous (${currentProducts?.length})` : "Miscellaneous"}</p>
-                <p onClick={() => handleSale()} className={`text-[16px] hover:cursor-pointer ${currentCategory === "Sale" ? "text-black font-[500]" : "text-pmGray"}`}>{currentCategory === "Sale" ? `Sale(${currentProducts?.length})` : "Sale"}</p>
-              </div>
-            </div>
-            <div className="products">
-              <h2 className='text-[24px] font-[500] py-4 md:pb-4 md:pt-0 w-full'>{currentCategory} ({currentProducts?.length})</h2>
-              <ProductContainer displayProducts={displayProducts[currentPage]} />
-              <div className="navigation flex flex-row gap-2 items-center justify-center w-[100%] mt-4">
-                <div onClick={() => decreasePage()} className='w-[30px] h-[30px] flex items-center justify-center hover:cursor-pointer rounded-md'>
-                  <IoIosArrowBack size={"25px"} color='#565656' />
-                </div>
-                <div className="pageNumber h-[30px] w-[50px] text-[#565656] flex items-center justify-center">
-                  {`${currentPage + 1}/${numberOfPages}`}
-                </div>
-                <div onClick={() => incrementPage()} className='w-[30px] h-[30px] flex items-center justify-center hover:cursor-pointer rounded-md'>
-                  <IoIosArrowForward size={"25px"} color='#565656' />
-                </div>
-              </div>
-            </div>
+    <div className='px-4 py-8 sm:px-10 sm:py-10'>
+      <div className='mx-auto grid max-w-[1200px] grid-cols-1 gap-6 md:grid-cols-[200px_1fr] md:gap-10'>
+
+        {/* Category list: chips you can scroll on mobile, a sidebar on desktop */}
+        <aside>
+          <h2 className='mb-3 hidden text-xs font-medium uppercase tracking-wider text-gray-400 md:block'>Categories</h2>
+          <div className='-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:flex-col md:gap-1 md:overflow-visible md:px-0 md:pb-0'>
+            {filterOptions.map((option) => {
+              const isActive = activeCategory === option;
+              const label = option === "Search" ? "Search results" : option;
+              return (
+                <button
+                  type="button"
+                  key={option}
+                  onClick={() => setActiveCategory(option)}
+                  aria-pressed={isActive}
+                  className={`flex shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors duration-200 md:rounded-md md:border-0 md:px-3 md:text-left ${isActive
+                    ? "border-gray-900 bg-gray-900 text-white md:bg-gray-100 md:font-medium md:text-gray-900"
+                    : "border-gray-200 text-gray-600 hover:border-gray-400 hover:text-gray-900 md:hover:bg-gray-50"
+                    } ${option === "Sale" && !isActive ? "md:text-red-600" : ""}`}
+                >
+                  <span>{label}</span>
+                  <span className={`text-xs ${isActive ? "opacity-80" : "text-gray-400"}`}>{filterBy(option).length}</span>
+                </button>
+              );
+            })}
           </div>
-        </div>
-        :
-        <div className='flex w-full items-center justify-center py-10 text-[30px] font-[500]'>No items to display</div>
-      }
-    </>
+        </aside>
 
+        {/* Products */}
+        <section className='min-w-0'>
 
+          {/* Toolbar */}
+          <div className='mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'>
+            <div className='min-w-0'>
+              <div className='flex items-center gap-2'>
+                <h1 className='truncate text-2xl font-semibold text-gray-900'>{title}</h1>
+                {activeCategory === "Search" && (
+                  <button
+                    type="button"
+                    onClick={clearSearch}
+                    aria-label="Clear search"
+                    className='rounded-full p-1 text-gray-400 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900'
+                  >
+                    <RxCross2 size={18} />
+                  </button>
+                )}
+              </div>
+              <p className='mt-1 text-sm text-gray-500'>
+                {filteredProducts.length === 0
+                  ? "No products"
+                  : `Showing ${start + 1}–${end} of ${filteredProducts.length} ${filteredProducts.length === 1 ? "product" : "products"}`}
+              </p>
+            </div>
+
+            <label className='flex shrink-0 items-center gap-2 text-sm text-gray-500'>
+              Show
+              <select
+                value={perPage}
+                onChange={(e) => setPerPage(Number(e.target.value))}
+                className='h-9 rounded-lg border border-gray-300 bg-white px-2 text-sm text-gray-900 outline-none transition focus:border-pmOran focus:ring-2 focus:ring-pmOran/20'
+              >
+                {PER_PAGE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>{option}</option>
+                ))}
+              </select>
+              per page
+            </label>
+          </div>
+
+          {filteredProducts.length === 0 ? (
+            <div className='flex flex-col items-center rounded-xl bg-gray-50 px-6 py-16 text-center'>
+              <p className='font-medium text-gray-900'>No items to display</p>
+              <p className='mt-1 text-sm text-gray-500'>
+                {activeCategory === "Search" ? "Try a different search term." : "Check back soon for new products."}
+              </p>
+              <button type="button" onClick={clearSearch} className='button mt-6'>Show all products</button>
+            </div>
+          ) : (
+            <>
+              <ProductContainer displayProducts={pageProducts} />
+
+              {/* Page changer */}
+              {totalPages > 1 && (
+                <nav className='mt-10 flex items-center justify-center gap-1' aria-label="Pagination">
+                  <button
+                    type="button"
+                    onClick={() => goToPage(page - 1)}
+                    disabled={page === 0}
+                    aria-label="Previous page"
+                    className={`${pageButton} text-gray-600 hover:bg-gray-100 disabled:pointer-events-none disabled:opacity-30`}
+                  >
+                    <IoIosArrowBack size={18} />
+                  </button>
+
+                  {getPageNumbers(page, totalPages).map((number, i) =>
+                    number === "…" ? (
+                      <span key={`dots-${i}`} className='px-1 text-sm text-gray-400'>…</span>
+                    ) : (
+                      <button
+                        type="button"
+                        key={number}
+                        onClick={() => goToPage(number)}
+                        aria-current={number === page ? "page" : undefined}
+                        className={`${pageButton} ${number === page
+                          ? "bg-gray-900 font-medium text-white"
+                          : "text-gray-600 hover:bg-gray-100"
+                          }`}
+                      >
+                        {number + 1}
+                      </button>
+                    )
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => goToPage(page + 1)}
+                    disabled={page === totalPages - 1}
+                    aria-label="Next page"
+                    className={`${pageButton} text-gray-600 hover:bg-gray-100 disabled:pointer-events-none disabled:opacity-30`}
+                  >
+                    <IoIosArrowForward size={18} />
+                  </button>
+                </nav>
+              )}
+            </>
+          )}
+        </section>
+      </div>
+    </div>
   )
 }
 

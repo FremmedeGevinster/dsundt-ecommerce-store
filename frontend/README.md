@@ -1,3 +1,9 @@
+# Startup:
+1. Frontend - npm start
+2. Backend - npm run dev
+3. Stripe CLI - stripe listen --forward-to localhost:4000/webhook
+
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).

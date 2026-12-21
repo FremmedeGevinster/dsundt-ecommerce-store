@@ -1,125 +1,178 @@
 import React, { useContext, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom';
 import { DBContext } from '../context/DataBaseContext';
 import { UserContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
+import { FiChevronDown, FiPackage } from "react-icons/fi";
+
+// Formats a number as a price, e.g. 59 -> "$59.00"
+const formatPrice = (amount) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(amount) || 0);
 
 function Orders() {
+  const { fetchOrders, products } = useContext(DBContext);
+  const { user } = useContext(UserContext);
+  const { resetCart } = useContext(CartContext);
 
-  const DBCon = useContext(DBContext);
-  const UserCon = useContext(UserContext);
-  const CartCon = useContext(CartContext);
-  const { user } = UserCon
-  const { fetchOrders, products } = DBCon
-  const { resetCart } = CartCon
+  const [orders, setOrders] = useState({});        // { ORDERID: {ORDER}, ORDERID2: {ORDER2} }
+  const [loading, setLoading] = useState(true);
+  const [openOrders, setOpenOrders] = useState({}); // which orders are expanded
 
-  const [orders, setOrders] = useState({});
-  //const [orders, setOrders] = useState({ "88221c8a-d0b8-4c4a-ad7a-fe0095e4acb5": { "totalAmount": 244, "address": { "country": "ID", "city": "test", "state": "Bali", "postal_code": "80361", "line2": null, "line1": "test" }, "orderId": "88221c8a-d0b8-4c4a-ad7a-fe0095e4acb5", "name": "test", "items": [{ "name": "Classic Black Hooded Sweatshirt", "quantity": 1, "price": 79 }, { "name": "Classic Comfort Drawstring Joggers", "quantity": 1, "price": 79 }, { "name": "Classic Blue Baseball Cap", "quantity": 1, "price": 86 }], "userId": "4gn5uFMGLhOg0E9PWsfP4xqT7vw1", "email": "test@test.com", "paymentStatus": "paid", "status": "complete" }, "0fecebba-4241-4b05-8f8e-bb4bde05c705": { "totalAmount": 244, "address": { "country": "ID", "city": "Kuta", "state": "Bali", "postal_code": "80361", "line2": null, "line1": "Bali Hostel" }, "orderId": "0fecebba-4241-4b05-8f8e-bb4bde05c705", "name": "Ronaldo Lugones", "items": [{ "name": "Classic Black Hooded Sweatshirt", "quantity": 1, "price": 79 }, { "name": "Classic Comfort Drawstring Joggers", "quantity": 1, "price": 79 }, { "name": "Classic Blue Baseball Cap", "quantity": 1, "price": 86 }], "userId": "4gn5uFMGLhOg0E9PWsfP4xqT7vw1", "email": "test@gmail.com", "paymentStatus": "paid", "status": "complete" } })
-  //const [orders, setOrders] = useState({ "88221c8a-d0b8-4c4a-ad7a-fe0095e4acb5": { "totalAmount": 244, "address": { "country": "ID", "city": "test", "state": "Bali", "postal_code": "80361", "line2": null, "line1": "test" }, "orderId": "88221c8a-d0b8-4c4a-ad7a-fe0095e4acb5", "name": "test", "items": [{ "name": "Classic Black Hooded Sweatshirt", "quantity": 1, "price": 79 }, { "name": "Classic Comfort Drawstring Joggers", "quantity": 1, "price": 79 }, { "name": "Classic Blue Baseball Cap", "quantity": 1, "price": 86 }], "userId": "4gn5uFMGLhOg0E9PWsfP4xqT7vw1", "email": "test@test.com", "paymentStatus": "paid", "status": "complete" }, "0fecebba-4241-4b05-8f8e-bb4bde05c705": { "totalAmount": 244, "address": { "country": "ID", "city": "Kuta", "state": "Bali", "postal_code": "80361", "line2": null, "line1": "Bali Hostel" }, "orderId": "0fecebba-4241-4b05-8f8e-bb4bde05c705", "name": "Ronaldo Lugones", "items": [{ "name": "Classic Black Hooded Sweatshirt", "quantity": 1, "price": 79 }, { "name": "Classic Comfort Drawstring Joggers", "quantity": 1, "price": 79 }, { "name": "Classic Blue Baseball Cap", "quantity": 1, "price": 86 }], "userId": "4gn5uFMGLhOg0E9PWsfP4xqT7vw1", "email": "test@gmail.com", "paymentStatus": "paid", "status": "complete" }, "9d4d79c4-4ef0-4633-8a3a-e45cffbbfa34": { "totalAmount": 118, "address": { "country": "NO", "city": "Oslo", "state": null, "postal_code": "0380", "line2": null, "line1": "Silurveien 21" }, "orderId": "9d4d79c4-4ef0-4633-8a3a-e45cffbbfa34", "name": "Davido Monrado", "items": [{ "name": "Sleek Wireless Computer Mouse", "quantity": 1, "price": 10 }, { "name": "Stylish Red & Silver Over-Ear Headphones", "quantity": 1, "price": 39 }, { "name": "Sleek White & Orange Wireless Gaming Controller", "quantity": 1, "price": 69 }], "userId": "4gn5uFMGLhOg0E9PWsfP4xqT7vw1", "email": "DavidoMonrado@gmail.com", "paymentStatus": "paid", "status": "complete" } })
-  const [active, setActive] = useState({ "0": false })
+  const toggleOrder = (orderKey) => {
+    setOpenOrders((prev) => ({ ...prev, [orderKey]: !prev[orderKey] }));
+  };
 
-  const toggleDropdown = (key) => {
-    setActive((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-  }
-
-  const getOrders = async () => {
-    const data = await fetchOrders(); // {ORDERID: {ORDER}, ORDERID2: {ORDER2}}
-    if (user && data) {
-      const parsedData = JSON.parse(data);
-      setOrders(parsedData);
-    }
-    return data;
-  }
-
+  // Clear the cart when arriving here with a query in the URL (after checkout)
   useEffect(() => {
-    if (window.location.search.split("?")[1]) { // if clear query, remove cart of user
+    if (window.location.search.split("?")[1]) {
       if (user) {
-        localStorage.setItem(`cart ${user.uid}`, []);
+        localStorage.setItem(`cart ${user.uid}`, JSON.stringify([]));
       }
       resetCart();
     }
-  }, [user])
-
-  useEffect(() => { // Update localstorage on updated orderlist
-    if (user && orders) {
-      const localOrders = JSON.parse(localStorage.getItem(`orders ${user.uid}`)) || {};
-      if (Object.keys(orders).length > Object.keys(localOrders).length) {
-        localStorage.setItem(`orders ${user.uid}`, JSON.stringify(orders));
-      }
-    }
-  }, [user, orders])
-
-
-  useEffect(() => { // Fetch localstorage for orders
-    if (user) {
-      const localOrders = JSON.parse(localStorage.getItem(`orders ${user.uid}`)) || {};
-      if (Object.keys(orders || {}).length < Object.keys(localOrders).length) {
-        setOrders(localOrders);
-      }
-    }
   }, [user]);
 
-  // useEffect(() => {
-  //   if (user) {
-  //     const data = getOrders();
-  //     setOrders(data);
-  //   }
-  // }, [user])
+  // Fetch the user's orders once Firebase has restored the user
+  useEffect(() => {
+    if (!user) return;
+
+    const getOrders = async () => {
+      setLoading(true);
+      const data = await fetchOrders();
+      if (data) {
+        setOrders(typeof data === "string" ? JSON.parse(data) : data);
+      }
+      setLoading(false);
+    };
+
+    getOrders();
+  }, [user]);
+
+  // Finds the full product (image, current price) for an ordered item
+  const findProduct = (name) => (products || []).find((product) => product?.title === name);
+
+  const orderKeys = Object.keys(orders || {});
 
   return (
-    <div className='w-full max-w-[1200px] mx-auto'>
-      <button onClick={() => getOrders()} className='bg-black text-white border-2 px-4 py-2'>Fetch Orders</button>
-      <h1 className='flex justify-center font-[450] text-[28px] mb-4'>{`Your orders (${Object.keys(orders).length})`}</h1>
-      <div className='first:bg-black'>
-        {Object.keys(orders).map((key, number) => {
-          return (
-            <div key={number} className=' border-t-[1px] border-black select-none'>
-              <div onClick={() => toggleDropdown(number)} className='flex items-center justify-between px-6 hover:cursor-pointer py-6 max-w-[1200px]'>
-                <h2 className='mt-2 text-[20px]'>{orders[key].orderId}</h2>
-                {active[number] ? <h2>-</h2> : <h2>+</h2>}
-              </div>
-              {orders[key].items.map((item, index) => {
-                let current;
-                products.map(product => {
-                  if (product?.title === item?.name) {
-                    current = product;
-                  }
-                  return;
-                });
-                const wasSale = item?.price !== current?.price; // Checks if there was a sale on bought item.
-                return (
-                  <div key={index} className={`${active[number] ? "" : "hidden"} ${index === 0 ? "border-t-[1px] border-black" : ""} px-6 md:px-12`}>
-                    <div className='flex flex-row py-6 items-center max-w-[1250px] w-full '>
-                      <div className='md:h-[200px] md:w-[200px] w-[150px] h-[150px] rounded-[5px]'>
-                        <img alt={`${current?.title}`} className='rounded-[5px]' src={current?.images[0]} />
-                      </div>
-                      <div className='flex flex-col md:flex-row md:justify-between md:gap-12 gap-3'>
-                        <div className='flex flex-col ml-4 md:w-[225px] md:my-auto gap-1'>
-                          <h1 className='w-[150px] md:w-[250px] text:text-[16px] font-[500] md:text-[22px]'>{current?.title}</h1>
-                          <h1 className='text-[16px] text-[#565656] max-w-[100px]'>${current?.price}USD</h1>
-                        </div>
-                        <div className='md:flex-row flex flex-col md:gap-12 ml-4 md:ml-0'>
-                          <h1 className='text-[18px] md:my-auto md:max-w-[86px]'>Quantity: {item?.quantity}</h1>
-                          <div className='flex flex-row gap-3 text-[18px] md:my-auto items-center'>
-                            <h1>Total:</h1>
-                            <div className='flex flex-col gap-1'>
-                              <h1 className={`${wasSale ? "line-through" : "text-[#D35400]"}`}> ${current?.price * item?.quantity}USD</h1>
-                              {wasSale ? <h1 className={`text-[#D35400]`}>${item.price * item?.quantity} USD</h1> : ""}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+    <div className='mx-auto w-full max-w-[800px] px-4 py-10 sm:py-12'>
 
-                )
-              })}
-            </div>
-          )
-        })}
+      {/* Header */}
+      <div className='mb-8 flex items-baseline justify-between gap-4'>
+        <h1 className='text-2xl font-semibold text-gray-900 sm:text-3xl'>Your orders</h1>
+        {!loading && orderKeys.length > 0 && (
+          <span className='text-sm text-gray-500'>
+            {orderKeys.length} {orderKeys.length === 1 ? "order" : "orders"}
+          </span>
+        )}
       </div>
+
+      {/* Loading */}
+      {loading && (
+        <div className='flex flex-col items-center py-20'>
+          <div className='h-10 w-10 animate-spin rounded-full border-[3px] border-gray-200 border-t-pmOran'></div>
+          <p className='mt-4 text-sm text-gray-500'>Loading your orders...</p>
+        </div>
+      )}
+
+      {/* No orders yet */}
+      {!loading && orderKeys.length === 0 && (
+        <div className='flex flex-col items-center rounded-xl bg-gray-50 px-6 py-16 text-center'>
+          <FiPackage size={40} className='mb-4 text-gray-400' />
+          <p className='font-medium text-gray-900'>You haven't placed any orders yet</p>
+          <p className='mt-1 text-sm text-gray-500'>When you buy something, it will show up here.</p>
+          <Link to="/categories" className='button mt-6'>Start shopping</Link>
+        </div>
+      )}
+
+      {/* Order list */}
+      {!loading && orderKeys.length > 0 && (
+        <div className='flex flex-col gap-4'>
+          {orderKeys.map((orderKey) => {
+            const order = orders[orderKey];
+            const items = order?.items || [];
+            const isOpen = Boolean(openOrders[orderKey]);
+            const itemCount = items.reduce((sum, item) => sum + (Number(item?.quantity) || 0), 0);
+            const total = order?.totalAmount ?? items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+            return (
+              <div key={orderKey} className='overflow-hidden rounded-xl border border-gray-200 bg-white'>
+
+                {/* Order summary row (click to expand) */}
+                <button
+                  type="button"
+                  onClick={() => toggleOrder(orderKey)}
+                  aria-expanded={isOpen}
+                  className='flex w-full items-center justify-between gap-4 p-4 text-left transition-colors duration-200 hover:bg-gray-50 sm:p-5'
+                >
+                  <div className='min-w-0'>
+                    <p className='text-xs font-medium uppercase tracking-wider text-gray-400'>Order</p>
+                    <p className='truncate font-medium text-gray-900'>#{order?.orderId || orderKey}</p>
+                    <p className='mt-0.5 text-sm text-gray-500'>
+                      {itemCount} {itemCount === 1 ? "item" : "items"}
+                    </p>
+                  </div>
+                  <div className='flex shrink-0 items-center gap-4'>
+                    <p className='font-semibold text-gray-900'>{formatPrice(total)}</p>
+                    <FiChevronDown
+                      size={20}
+                      className={`text-gray-400 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </div>
+                </button>
+
+                {/* Items in the order */}
+                {isOpen && (
+                  <ul className='divide-y divide-gray-100 border-t border-gray-100'>
+                    {items.map((item, index) => {
+                      const current = findProduct(item?.name);
+                      const wasSale = current && item?.price !== current?.price; // Checks if there was a sale on the bought item
+                      const productLink = current ? `/product/${current.id}` : null;
+
+                      const image = (
+                        <div className='h-16 w-16 shrink-0 overflow-hidden rounded-md bg-gray-100 sm:h-20 sm:w-20'>
+                          {current?.images?.[0] && (
+                            <img alt={current.title} className='h-full w-full object-cover' src={current.images[0]} />
+                          )}
+                        </div>
+                      );
+
+                      return (
+                        <li key={`${item?.name}-${index}`} className='flex items-center gap-4 p-4 sm:px-5'>
+                          {productLink ? <Link to={productLink}>{image}</Link> : image}
+
+                          <div className='min-w-0 flex-1'>
+                            {productLink ? (
+                              <Link to={productLink} className='line-clamp-2 text-sm font-medium text-gray-900 transition-colors duration-200 hover:text-pmOran'>
+                                {current?.title || item?.name}
+                              </Link>
+                            ) : (
+                              <p className='line-clamp-2 text-sm font-medium text-gray-900'>{item?.name}</p>
+                            )}
+                            <p className='mt-0.5 text-xs text-gray-500'>
+                              Qty {item?.quantity} × {formatPrice(item?.price)}
+                            </p>
+                          </div>
+
+                          <div className='shrink-0 text-right'>
+                            {wasSale && (
+                              <p className='text-xs text-gray-400 line-through'>
+                                {formatPrice(current.price * item.quantity)}
+                              </p>
+                            )}
+                            <p className='text-sm font-medium text-pmOran'>
+                              {formatPrice(item?.price * item?.quantity)}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   )
 }

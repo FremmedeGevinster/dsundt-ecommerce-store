@@ -96,7 +96,7 @@ function Navbar() {
       <nav className='relative mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-4 md:h-20 md:px-10'>
 
         {/* Left: brand */}
-        <Link to="/" className='shrink-0 text-xl font-semibold tracking-wide text-gray-900 hover:text-pmOran transition-colors duration-200 lg:text-2xl'>
+        <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className='shrink-0 text-xl font-semibold tracking-wide text-gray-900 hover:text-pmOran transition-colors duration-200 lg:text-2xl'>
           HOME
         </Link>
 
