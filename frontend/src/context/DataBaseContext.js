@@ -18,16 +18,16 @@ export const DBContextProvider = ({ children }) => {
         setHasRan(true);
     }
 
-    /* useEffect(() => { // On mount - fetch favorite products of user.
+    useEffect(() => { // On mount - fetch favorite products of user.
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser?.uid) {
-                //fetchFavoriteProducts(currentUser.uid);
+                fetchFavoriteProducts();
             }
         });
         return () => {
             unsubscribe();
         }
-    }, []); */
+    }, []); 
 
     useEffect(() => { // Fetches and sets the produtcs to display
         const getProducts = async () => {
@@ -54,27 +54,25 @@ export const DBContextProvider = ({ children }) => {
         }
     }
 
-    const fetchFavoriteProducts = async (uid) => { // Get favorite products of the user
+    const fetchFavoriteProducts = async () => { // Get favorite products of the user
+        if (!user) return [];                                        
         try {
-            if (uid) { // If logged in:
-                try {
-                    const response = await fetch(`http://localhost:4000/favoriteProducts?userId=${user.uid}`, { // Get favorite products of the user
-                        method: "GET",
-                        credentials: "include",
-                    });
-                    if (response.ok) { // If no problems, add the favorites to the users FE by updating the state.
-                        const productIDs = await response.json();
-                        setCurrentFavorites(productIDs.data);
-                        console.log("Successfully fetched favorites to the user");
-                        return productIDs.data; // { ProductIDs: ["1", "2", "3"]}
-                    } else {
-                        const data = await response.json();
-                        console.log(`Server error - fetching favorites: ${data.message}`)
-                    }
-                } catch (error) {
-                    console.error(`Error occured during fetching of favorites: ${error}`)
-                }
-
+            const token = await user.getIdToken();                   
+            const response = await fetch(`http://localhost:4000/favoriteProducts`, {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token,              
+                },
+            });
+            if (response.ok) { // Add the favorites to the user's FE by updating the state
+                const productIDs = await response.json();
+                const favoriteIDs = productIDs.data?.ProductIDs || [];
+                setCurrentFavorites(favoriteIDs);
+                return productIDs.data; // { ProductIDs: ["1", "2", "3"]}
+            } else {
+                const data = await response.json();
+                console.log(`Server error - fetching favorites: ${data.message}`);
+                return [];
             }
         } catch (error) {
             console.error("Error fetching favorite products:", error);
@@ -85,22 +83,24 @@ export const DBContextProvider = ({ children }) => {
 
 
     const addProductFavorite = async (favoritesArray) => { // Add a product to favorites
+        if (!user) return;                                     // Not logged in, do nothing
         try {
-            if (user.uid) {
-                const response = await fetch("http://localhost:4000/addFavoriteProducts", { // Update the favorite products of the user on backend
-                    method: "POST",
-                    credentials: "include",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        data: favoritesArray,
-                        userId: user.uid,
-                    })
-                });
-                if (response) { // If successfull, update the favorites on the FE
-                    setCurrentFavorites(favoritesArray);
-                }
+            const token = await user.getIdToken();             // Get the Firebase token
+            const response = await fetch("http://localhost:4000/addFavoriteProducts", { // Update the favorite products of the user on backend
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token,        // Send the token
+                },
+                body: JSON.stringify({
+                    data: favoritesArray,                      // no userId, the server takes it from the token
+                })
+            });
+            if (response.ok) { // If successful, update the favorites on the FE
+                setCurrentFavorites(favoritesArray);
+            } else {
+                const data = await response.json();
+                console.log(`Server error - updating favorites: ${data.message}`);
             }
         } catch (error) {
             console.error("Error adding product ID to favorites:", error);
@@ -155,14 +155,18 @@ export const DBContextProvider = ({ children }) => {
     } */
 
     const fetchOrders = async () => {
+        if (!user) return null;                                         
         try {
-            const response = await fetch(`http://localhost:4000/orders?userId=${user?.uid}`, {
+            const token = await user.getIdToken();                      
+            const response = await fetch(`http://localhost:4000/orders`, { 
                 method: "GET",
-                credentials: "include",
+                headers: {
+                    "Authorization": "Bearer " + token,                
+                },
             });
             if (response.ok) {
                 const data = await response.json();
-                console.log(`ORDER DATA FETCHED SUCCESSFULLY: ${data.data}`);
+                console.log("ORDER DATA FETCHED SUCCESSFULLY:", data.data);
                 return data.data;
             } else {
                 const data = await response.json();
@@ -171,16 +175,18 @@ export const DBContextProvider = ({ children }) => {
             }
         } catch (error) {
             console.error(`Error occured during fetching of orders: ${error}`)
+            return null;                                                // CHANGED: return null on error too
         }
     }
 
     // ! Syncing favorites from DB, turned off to prevent excess firebase calls. 
-     /* useEffect(() => { // Can in theory check currenet favorites and prevent update (setCurrentFavorites) for better UX
-        const getFavorites = async () => {
-            const response = await fetchFavoriteProducts(user.uid); // Getting favorites from DB.
+    useEffect(() => { // Get the user's favorites from DB when the user is known
+        if (!user) {
+            setCurrentFavorites([]); // logged out (or not loaded yet), no favorites
+            return;
         }
-        getFavorites();
-    }, [user]); */
+        fetchFavoriteProducts();
+    }, [user]);
 
     return (
         <DBContext.Provider value={{ products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory, fetchOrders }}>

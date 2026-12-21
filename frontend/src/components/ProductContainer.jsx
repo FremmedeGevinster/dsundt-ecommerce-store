@@ -4,7 +4,7 @@ import { DBContext } from '../context/DataBaseContext';
 import { UserContext } from '../context/AuthContext'
 import { useNavigate } from 'react-router-dom';
 
-function ProductContainer({ displayProducts, limit = Infinity, displayCart = true}) {
+function ProductContainer({ displayProducts = [], limit = Infinity, displayCart = true}) {
 
   const DBCon = useContext(DBContext);
   const [favoriteProducts, setFavoriteProducts] = useState([]);

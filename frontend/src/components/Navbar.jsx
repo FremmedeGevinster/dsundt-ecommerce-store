@@ -1,161 +1,219 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { UserContext } from '../context/AuthContext'
-import { StorageContext } from '../context/StorageContext';
-import { Link, useNavigate } from 'react-router-dom';
 import { CartContext } from '../context/CartContext';
-import Logo from "../pictures/Logo.png"
 import { TbCategory2, TbHeart } from "react-icons/tb";
 import { RiAccountCircleLine, RiShoppingCartLine, RiMenuFill } from "react-icons/ri";
 import { RxCross2 } from "react-icons/rx";
 import { VscChecklist } from "react-icons/vsc";
 import { MdLogout, MdLogin, MdOutlineSearch } from "react-icons/md";
 
+// Shared styles
+const navItem = "flex flex-col items-center gap-1 text-sm text-gray-700 hover:text-pmOran transition-colors duration-200";
+const dropdownItem = "flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-gray-700 hover:bg-gray-100 hover:text-pmOran transition-colors duration-200";
+const mobileItem = "flex items-center gap-3 border-b border-gray-100 py-3 text-lg text-gray-800 hover:text-pmOran transition-colors duration-200";
+
 function Navbar() {
-  const AuthContext = useContext(UserContext);
-  const Storage = useContext(StorageContext);
-  const Cart = useContext(CartContext);
-  const { user, updateUserInfo, logout } = AuthContext;
-  const { total, counter } = Cart;
-
-  const [currSearch, setCurrSearch] = useState("");
-  const [active, setActive] = useState(false);
-  const [activeProfile, setActiveProfile] = useState(false);
-
+  const { user, logout } = useContext(UserContext);
+  const { counter } = useContext(CartContext);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const [search, setSearch] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);       // mobile menu
+  const [profileOpen, setProfileOpen] = useState(false); // desktop profile dropdown
+  const profileRef = useRef(null);
+
+  // Close menus when the page changes
+  useEffect(() => {
+    setMenuOpen(false);
+    setProfileOpen(false);
+  }, [location.pathname]);
+
+  // Close the mobile menu when the window grows to desktop size
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 640) setMenuOpen(false);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Close the profile dropdown on a click outside it or on Escape
+  useEffect(() => {
+    if (!profileOpen) return;
+
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
+    };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setProfileOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [profileOpen]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (active) {
-      setActive(!active);
-    }
-    navigate("/categories", { state: { search: currSearch }, replace: true });
-    document.getElementById("inputField").value = "";
-  }
+    navigate("/categories", { state: { search }, replace: true });
+    setSearch("");
+    setMenuOpen(false);
+  };
 
-  const changeActive = () => {
-    setActive(!active);
-  }
+  const handleLogout = () => {
+    setProfileOpen(false);
+    setMenuOpen(false);
+    logout();
+  };
 
-  const changeActiveProfile = () => {
-    setActiveProfile(!activeProfile);
-  }
+  const cartBadge = counter > 0 && (
+    <span className='absolute -right-2 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-pmOran px-1 text-[11px] font-medium text-white'>
+      {counter}
+    </span>
+  );
 
-  useEffect(() => { // Update active component on window change to prevent issues.
-    const handleChange = () => {
-      setActive(false);
-    }
-
-    window.addEventListener("resize", handleChange);
-    return () => {
-      window.removeEventListener("resize", handleChange);
-    }
-  }, []);
+  const searchForm = (extraClasses) => (
+    <form onSubmit={handleSearchSubmit} className={`relative ${extraClasses}`} role="search">
+      <MdOutlineSearch size={20} className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500' />
+      <input
+        type="text"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder='Search products...'
+        aria-label='Search products'
+        className='h-10 w-full rounded-full border border-gray-200 bg-gray-50 pl-10 pr-4 text-sm outline-none transition focus:border-pmOran focus:bg-white focus:ring-2 focus:ring-pmOran/20'
+      />
+    </form>
+  );
 
   return (
-    <div className='border-[1px] border-pmGray h-[80px] md:h-[120px] z-20 px-4 md:px-10 bg-white'>
-      <div className={`z-20 w-full h-[80px] md:h-[120px] flex items-center max-w-[1200px] mx-auto`}>
+    <header className='sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur'>
+      <nav className='relative mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-4 md:h-20 md:px-10'>
 
-        <div className='leftside flex flex-row gap-8 items-center w-[50%] max-w-[600px] mx-auto'>
-          <Link to="/">
-            <p className='lg:text-2xl text-xl hover:opacity-60 transition-all duration-200'>HOME</p>
+        {/* Left: brand */}
+        <Link to="/" className='shrink-0 text-xl font-semibold tracking-wide text-gray-900 hover:text-pmOran transition-colors duration-200 lg:text-2xl'>
+          HOME
+        </Link>
+
+        {/* Middle: search (desktop) */}
+        {searchForm("hidden sm:block flex-1 max-w-md")}
+
+        {/* Right: actions (desktop) */}
+        <div className='ml-auto hidden items-center gap-8 sm:flex'>
+          <Link to="/categories" className={navItem}>
+            <TbCategory2 size={26} />
+            <span>Categories</span>
           </Link>
-          {/* <Link to="/" className="logoContainer h-[75px] w-[75px] md:w-[110px] md:h-[110px]">
-            <img src={Logo} alt="Logo" className='object-fit h-full w-full' />
-          </Link> */}
-          <form className="searchBar max-w-[300px] sm:flex grow hidden" onSubmit={handleSearchSubmit}>
-            <input id='inputField' className='border-[1px] px-2 border-black opacity-70 h-[40px] rounded-[4px] w-full' type="text" placeholder='Search...' onChange={(e) => setCurrSearch(e.target.value)} />
-          </form>
+
+          <div className='relative' ref={profileRef}>
+            <button
+              type="button"
+              onClick={() => setProfileOpen(!profileOpen)}
+              aria-expanded={profileOpen}
+              aria-haspopup="menu"
+              className={`${navItem} ${profileOpen ? "text-pmOran" : ""}`}
+            >
+              <RiAccountCircleLine size={26} />
+              <span>Profile</span>
+            </button>
+
+            {profileOpen && (
+              <div role="menu" className='absolute right-0 top-full mt-3 w-52 rounded-lg border border-gray-200 bg-white p-2 shadow-lg'>
+                {user && (
+                  <p className='truncate border-b border-gray-100 px-3 pb-2 pt-1 text-xs text-gray-500'>
+                    {user.email}
+                  </p>
+                )}
+                <Link to="/favorites" role="menuitem" className={dropdownItem}>
+                  <TbHeart size={20} />
+                  <span>Favorites</span>
+                </Link>
+                <Link to="/orders" role="menuitem" className={dropdownItem}>
+                  <VscChecklist size={20} />
+                  <span>Orders</span>
+                </Link>
+                <div className='my-1 border-t border-gray-100' />
+                {user ? (
+                  <button type="button" role="menuitem" onClick={handleLogout} className={dropdownItem}>
+                    <MdLogout size={20} />
+                    <span>Sign out</span>
+                  </button>
+                ) : (
+                  <Link to="/signin" role="menuitem" className={dropdownItem}>
+                    <MdLogin size={20} />
+                    <span>Sign in</span>
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+
+          <Link to="/cart" className={navItem}>
+            <span className='relative'>
+              <RiShoppingCartLine size={26} />
+              {cartBadge}
+            </span>
+            <span>Cart</span>
+          </Link>
         </div>
 
-        <div className="rightside flex flex-row items-center gap-8 w-[50%] justify-end z-20 max-w-[600px]">
-          <div className='sm:hidden'>
-            {active ? <RxCross2 className='z-20' size={"30px"} onClick={() => changeActive()} /> : <RiMenuFill size={"30px"} onClick={() => changeActive()} />}
-          </div>
-          <Link to={{ pathname: '/categories', state: { unique: Date.now() } }} className="Categories flex-col items-center hidden sm:flex cursor-pointer hover:cursor-pointer hover:opacity-80 active:opacity-[65%]">
-            <TbCategory2 size={"30px"} />
-            <h2>Categories</h2>
+        {/* Right: cart + menu button (mobile) */}
+        <div className='ml-auto flex items-center gap-5 sm:hidden'>
+          <Link to="/cart" aria-label="Cart" className='relative text-gray-800'>
+            <RiShoppingCartLine size={26} />
+            {cartBadge}
           </Link>
-          <div onClick={() => changeActiveProfile()} className="profile hidden sm:flex flex-col items-center cursor-pointer">
-            <RiAccountCircleLine className='hover:cursor-pointer hover:opacity-80 active:opacity-[65%]' size={"30px"} />
-            <h2 className='hover:cursor-pointer hover:opacity-80 active:opacity-[65%]'>Profile</h2>
-            {activeProfile ?
-              <div className='absolute w-[180px] max-h-[200px] border-[2px] border-pmGray rounded-md translate-y-[60px] z-10 bg-white flex flex-col gap-4 p-4'>
-                <Link to="/favorites" className='flex flex-row gap-2 cursor-pointer hover:cursor-pointer hover:opacity-80 active:opacity-[65%]'>
-                  <TbHeart size={"30px"} />
-                  <p>Favorites</p>
-                </Link>
-                <Link to="/orders" className='flex flex-row gap-2 cursor-pointer hover:cursor-pointer hover:opacity-80 active:opacity-[65%]'>
-                <VscChecklist size={"30px"}/>
-                <p>Orders</p>
-                </Link>
-                <div>
-                  {user ?
-                    <div className='flex flex-row gap-2 cursor-pointer hover:cursor-pointer hover:opacity-80 active:opacity-[65%]'>
-                      <MdLogout size={"30px"} />
-                      <p onClick={() => { logout() }}>Sign out</p>
-                    </div>
-                    :
-                    <Link className='flex flex-row gap-2 cursor-pointer hover:cursor-pointer hover:opacity-80 active:opacity-[65%]' to="/signin"><MdLogin size={"30px"} />
-                      <p>Sign In</p>
-                    </Link>
-                  }
-                </div>
-              </div>
-              : ""}
-          </div>
-          <Link to="/cart" className="cart hidden sm:flex flex-col items-center cursor-pointer hover:cursor-pointer hover:opacity-80 active:opacity-[65%]">
-            <RiShoppingCartLine size={"30px"} />
-            <h2>Cart</h2>
-            {counter ? <div className='absolute bg-pmOran w-[20px] h-[20px] rounded-full flex items-center justify-center translate-x-[10px] translate-y-[-4px]'>
-              <p className='text-[12px] text-white'>{counter}</p>
-            </div> : ""}
-          </Link>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className='text-gray-800'
+          >
+            {menuOpen ? <RxCross2 size={28} /> : <RiMenuFill size={28} />}
+          </button>
         </div>
-        {active ?
-          <div className='absolute w-full top-[80px] bg-white  z-10 left-0 flex flex-col items-center py-[30px]'>
-            <div className='flex flex-col gap-1'>
-              <form className="searchBar max-w-[300px] relative sm:hidden grow flex border-b-[1px] border-pmGray py-[8px]" onSubmit={handleSearchSubmit}>
-                <MdOutlineSearch size={"40px"} color="black" className='absolute top-[10.5px] left-[2.5px]'/>
-                <input id='inputField' className='text-[18px] tracking-[1px] opacity-100 h-[40px] rounded-[6px] w-full pl-[44px] outline-none' type="text" placeholder="Search" onChange={(e) => setCurrSearch(e.target.value)} />
-              </form>
-              <Link to="/categories" onClick={() => changeActive()} className='Categories flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
-                <TbCategory2 size={"35px"} />
-                <h2 className='text-[18px] tracking-[1px]'>Categories</h2>
-              </Link>
-              <Link to="/favorites" onClick={() => changeActive()} className='Favorites flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
-                <TbHeart size={"35px"} />
-                <p className='text-[18px] tracking-[1px]'>Favorites</p>
-              </Link>
-              <Link to="/orders" onClick={() => changeActive()} className='Orders flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
-                <VscChecklist size={"35px"} />
-                <p className='text-[18px] tracking-[1px]'>My Orders</p>
-              </Link>
-              <Link to="/cart" onClick={() => changeActive()} className='Cart flex flex-row gap-2 border-b-[1px] border-pmGray py-[8px] items-center'>
-                <RiShoppingCartLine size={"35px"} />
-                <h2 className='text-[18px] tracking-[1px]'>Cart</h2>
-                {counter ?
-                  <div className='absolute bg-pmOran w-[20px] h-[20px] rounded-full flex items-center justify-center translate-x-[18px] translate-y-[-6px]'>
-                    <p className='text-[12px] text-white'>{counter}</p>
-                  </div> : ""}
-              </Link>
-              <div className='Search flex flex-row gap-2'>
 
-              </div>
-              {user ?
-                <div className='flex flex-row gap-2 items-center' onClick={() => changeActive()}>
-                  <MdLogout size={"35px"} />
-                  <p className='text-[18px] tracking-[1px]' onClick={() => { logout() }}>Sign out</p>
-                </div>
-                :
-                <Link className='flex flex-row gap-2 items-center' to="/signin"><MdLogin size={"35px"} onClick={() => changeActive()} />
-                  <p className='text-[18px] tracking-[1px]'>Sign In</p>
-                </Link>
-              }
-            </div>
+        {/* Mobile menu */}
+        {menuOpen && (
+          <div className='absolute left-0 top-full w-full border-b border-gray-200 bg-white px-6 pb-6 pt-4 shadow-lg sm:hidden'>
+            {searchForm("mb-2 w-full")}
+            <Link to="/categories" className={mobileItem}>
+              <TbCategory2 size={24} />
+              <span>Categories</span>
+            </Link>
+            <Link to="/favorites" className={mobileItem}>
+              <TbHeart size={24} />
+              <span>Favorites</span>
+            </Link>
+            <Link to="/orders" className={mobileItem}>
+              <VscChecklist size={24} />
+              <span>My Orders</span>
+            </Link>
+            <Link to="/cart" className={mobileItem}>
+              <RiShoppingCartLine size={24} />
+              <span>Cart{counter > 0 ? ` (${counter})` : ""}</span>
+            </Link>
+            {user ? (
+              <button type="button" onClick={handleLogout} className={`${mobileItem} w-full border-b-0 text-left`}>
+                <MdLogout size={24} />
+                <span>Sign out</span>
+              </button>
+            ) : (
+              <Link to="/signin" className={`${mobileItem} border-b-0`}>
+                <MdLogin size={24} />
+                <span>Sign in</span>
+              </Link>
+            )}
           </div>
-          : ""}
-      </div>
-    </div>
+        )}
+      </nav>
+    </header>
   )
 }
 

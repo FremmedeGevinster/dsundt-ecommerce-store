@@ -44,31 +44,29 @@ function Orders() {
 
   useEffect(() => { // Update localstorage on updated orderlist
     if (user && orders) {
-      const localOrders = JSON.parse(localStorage.getItem(`orders ${user.uid}`));
-      if (Object?.keys(orders)?.length > Object?.keys(localOrders)?.length) {
+      const localOrders = JSON.parse(localStorage.getItem(`orders ${user.uid}`)) || {};
+      if (Object.keys(orders).length > Object.keys(localOrders).length) {
         localStorage.setItem(`orders ${user.uid}`, JSON.stringify(orders));
       }
     }
-  }, [orders])
+  }, [user, orders])
 
 
   useEffect(() => { // Fetch localstorage for orders
     if (user) {
-      const localOrders = JSON.parse(localStorage.getItem(`orders ${user.uid}`));
-      if (Object?.keys(orders)?.length < Object?.keys(localOrders)?.length) {
+      const localOrders = JSON.parse(localStorage.getItem(`orders ${user.uid}`)) || {};
+      if (Object.keys(orders || {}).length < Object.keys(localOrders).length) {
         setOrders(localOrders);
       }
-      return;
     }
-    return;
   }, [user]);
 
-  /* useEffect(() => {
-    if (user) {
-      const data = getOrders();
-      setOrders(data);
-    }
-  }, [user]) */
+  // useEffect(() => {
+  //   if (user) {
+  //     const data = getOrders();
+  //     setOrders(data);
+  //   }
+  // }, [user])
 
   return (
     <div className='w-full max-w-[1200px] mx-auto'>

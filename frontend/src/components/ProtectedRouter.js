@@ -1,39 +1,21 @@
-import React, { useContext, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom';
+import React, { useContext } from 'react'
+import { Navigate } from 'react-router-dom';
 import { UserContext } from '../context/AuthContext'
 
 // Only for logged in authenticated users:
-const ProtectedRouter = ({children}) => {
-    const AuthContext = useContext(UserContext);
-    const { logout } = AuthContext;
-    const navigate = useNavigate();
+const ProtectedRouter = ({ children }) => {
+    const { user, loading } = useContext(UserContext);
 
-    useEffect(() => {
-        const checkUserAuth = async () => {
-            try {
-                // Get auth response:
-                const response = await fetch("http://localhost:4000/check-auth", {
-                    method: "GET",
-                    credentials: "include",
-                });
-                // Send any info back:
-                if (response.ok) {
-                    console.log("Successfull Authentication (ProtectedRouter)");
-                } else {
-                    console.error("Cookie Expired, (ProtectedRouter): " + response.statusText);
-                    logout();
-                    navigate("/signin", {
-                        state: { message: "Your session has expired, please sign in again."}
-                    });
-                }
-            } catch (error) {
-                console.error("Error in ProtectedRouter: " + error.message);
-            }
-        }
-        checkUserAuth();
-    }, [logout, navigate]);
-  
-    return children
+    // Firebase is still restoring the user (e.g. right after a page refresh)
+    if (loading) return null;
+
+    // Not logged in, send to sign in
+    if (!user) {
+        return <Navigate to="/signin" replace state={{ message: "Please sign in to view this page." }} />;
+    }
+
+    // Logged in, show the page
+    return children;
 }
 
 export default ProtectedRouter

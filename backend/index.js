@@ -2,14 +2,12 @@ const express = require('express');
 const cors = require('cors');
 const router = require('./routes/router.js');
 const bodyParser = require("body-parser")
-const cookieParser = require("cookie-parser")
 require("dotenv/config")
 
 const app = express();
 
 app.use("/webhook", bodyParser.raw({ type: 'application/json' }));
 app.use(bodyParser.json());
-app.use(cookieParser())
 
 const corsOptions = {
     origin: 'http://localhost:3000',
@@ -21,7 +19,7 @@ app.use("/", router);
 
 app.use((err, req, res, next) => {
     if (err.name === 'UnauthorizedError') {
-      res.status(401).json({ message: 'Unauthorized: Invalid or expired cookie "index.js"' });
+      res.status(401).json({ message: 'Unauthorized: Invalid or expired authentication "index.js"' });
     } else {
       next(err);
     }

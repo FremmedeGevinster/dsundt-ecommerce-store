@@ -23,8 +23,7 @@ function CartItem({ product, itemKey, error }) {
 
   useEffect(() => {
     if (user) {
-      const currentList = localStorage.getItem(`${user?.uid}`);
-      if (currentList?.includes(`${product.id}`)) {
+      if (currentFavorites?.includes(`${product.id}`)) {
         setIsFav(true);
       } else {
         setIsFav(false);

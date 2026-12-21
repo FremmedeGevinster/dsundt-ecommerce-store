@@ -6,50 +6,12 @@ const { fetchCurrentProducts } = require("../controllers/productController")
 const { addOrder, fetchOrders, fetchFavorites, updateFavorite } = require("../controllers/databaseController")
 const router = express.Router()
 const { admin } = require("../config/firebase-config");
-const jwt = require("jsonwebtoken")
-const verifyToken = require("../middleware/tokenVerification"); // Ensure correct import
+const verifyToken = require("../middleware/verifyToken");
 
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY)
 const endpointSecret = process.env.ENDPOINT_SECRET
 
-router.post("/login", async (req, res) => { // Handling the user login
-
-  const { token } = req.body; // fetch idToken of the user.
-  let verifiedToken;
-  //  Validating user credentials:
-  admin.auth().verifyIdToken(token).then((decodedToken) => {
-    console.log(`Login was successfull`);
-    verifiedToken = decodedToken;
-
-    // Generate JWT using user credentials:
-    console.log("ExpiresIN: " + process.env.JWT_Expiration);
-    const JTWToken = jwt.sign({ decodedToken: verifiedToken, userID: token }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_Expiration });
-    // Set the JWT in an HTTPOnly Cookie
-    res.cookie("authToken", JTWToken, {
-      httpOnly: true,
-      // secure: process.env.NODE_ENV === "production"
-      sameSite: "Strict",
-      maxAge: process.env.Cookie_Expiration
-    });
-
-    res.status(200).json({ message: "Login Successfull", user: decodedToken });
-  })
-    .catch((error) => {
-      res.status(401).json({ message: "Invalid token", error });
-      return
-    });
-});
-
-router.post("/logout", (req, res) => { // Clears the cookie
-  res.clearCookie("authToken");
-  res.status(200).json({ message: "Logout successful - Cookie cleared" });
-});
-
 router.post("/create-checkout-session", verifyToken, checkAvailabilityOfOrder, createCheckoutSession); // Creating the checkoutSession, checks user and availability of items first.
-
-router.get('/check-auth', verifyToken, (req, res) => { // Checks if the user is authenticated
-  res.status(200).json({ message: 'User is authenticated' });
-});
 
 router.get("/userID", (req, res) => { // Returns the idToken of the user
   // Fetch token from cookies
@@ -57,7 +19,7 @@ router.get("/userID", (req, res) => { // Returns the idToken of the user
   if (!token) return res.status(401).json({ message: "No Token (router)" });
   try {
     // Verify jwt token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token);
     return res.status(200).send({ userID: decoded.userID });
   } catch (error) {
     console.error("Token verification failed:", error.message);
@@ -124,7 +86,7 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
 
 router.get("/orders", verifyToken, async (req, res) => { // Returns the orders of the current user
   try {
-    const response = await fetchOrders(req.query?.userId);
+    const response = await fetchOrders(req.user.uid);
     if (response) {
       res.status(200).send({ data: response });
     } else {
@@ -132,11 +94,12 @@ router.get("/orders", verifyToken, async (req, res) => { // Returns the orders o
     }
   } catch (error) {
     console.error(`Error fetching orders in router: ${error}`)
+    res.status(500).send({ message: `Server failed to fetch user orders` })
   }
 })
 
 router.get("/favoriteProducts", verifyToken, async (req, res) => { // Returns the favorite produtcs of the current user
-  const response = await fetchFavorites(req.query.userId);
+  const response = await fetchFavorites(req.user.uid);
   if (response) {
     res.status(200).send({ data: response })
   } else {
@@ -145,7 +108,7 @@ router.get("/favoriteProducts", verifyToken, async (req, res) => { // Returns th
 })
 
 router.post("/addFavoriteProducts", verifyToken, async (req, res) => { // Updates user favorites in DB
-  const response = await updateFavorite(req.body.data, req.body.userId);
+  const response = await updateFavorite(req.body.data, req.user.uid);
   if (response) {
     res.status(200).send({ message: `Successfully updated favorite products` })
   } else {

@@ -10,7 +10,7 @@
   --font-size-md: 18px;
   --font-size-lg: 24px;
 }
-
+/* 
 .button {
   padding: 10px 8px;
   background-color: black;
@@ -27,4 +27,25 @@
   color: black;
   background-color: white;
   cursor: pointer;
+} */
+
+@layer components {
+  .button {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-gray-900 px-5 py-2.5
+           text-sm font-medium text-white shadow-sm
+           transition-all duration-200
+           hover:bg-pmOran hover:shadow-md hover:-translate-y-0.5
+           active:translate-y-0 active:shadow-sm
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-pmOran focus-visible:ring-offset-2
+           disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:shadow-none disabled:translate-y-0;
+  }
+
+  .button-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-gray-900 bg-white px-5 py-2.5
+           text-sm font-medium text-gray-900
+           transition-all duration-200
+           hover:border-pmOran hover:text-pmOran
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-pmOran focus-visible:ring-offset-2
+           disabled:cursor-not-allowed disabled:border-gray-300 disabled:text-gray-400;
+  }
 }

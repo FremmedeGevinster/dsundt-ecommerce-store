@@ -55,19 +55,19 @@ export const CartContectProvider = ({ children }) => {
         setTotal(newTotal);
     }, [cart]);
 
-    const payment = (setError) => {
+    const payment = async (setError) => {                       
         if (user) {
             const cartItems = fetchCartItems();
             if (cartItems.length === 0) {
                 return
             }
+            const token = await user.getIdToken();                
             fetch("http://localhost:4000/create-checkout-session", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization": "Bearer " + `${user.uid}`,
+                    "Authorization": "Bearer " + token,           
                 },
-                credentials: "include",
                 body: JSON.stringify({
                     items: cartItems
                 })
