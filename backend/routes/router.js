@@ -7,6 +7,7 @@ const { addOrder, fetchOrders, fetchFavorites, updateFavorite } = require("../co
 const router = express.Router()
 const { admin } = require("../config/firebase-config");
 const verifyToken = require("../middleware/verifyToken");
+const { reduceStock, loadProducts } = require("../controllers/productController");
 
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY)
 const endpointSecret = process.env.ENDPOINT_SECRET
@@ -37,51 +38,56 @@ router.get("/products", (req, res) => { // Returns the productlist
   }
 });
 
-router.post("/webhook", express.raw({ type: "application/json" }), async (req, res) => {  // Catches data sent from stripe after a successfull payment and updates order to the DB
-  let event = req.body;
-  if (endpointSecret) { // Verifying webhook signature
+router.post("/webhook", express.raw({ type: "application/json" }), async (req, res) => {  // Catches data sent from stripe after a successful payment and updates order to the DB
+  let event;
+  try { // Verifying webhook signature
     const signature = req.headers["stripe-signature"];
-    try {
-      event = stripe.webhooks.constructEvent(
-        req.body,
-        signature,
-        `${endpointSecret}`
-      );
-    } catch (error) {
-      console.log(`Webhook signature verification failed`, error.message);
-      return res.sendStatus(400);
-    }
+    event = stripe.webhooks.constructEvent(req.body, signature, endpointSecret);
+  } catch (error) {
+    console.log(`Webhook signature verification failed`, error.message);
+    return res.sendStatus(400);
   }
 
   if (event.type === "checkout.session.completed") { // On order success add orderdata to the database
-    paymentIntent = event.data.object;
+    const session = event.data.object;
     try {
-      const fullSession = await stripe.checkout.sessions.retrieve(paymentIntent.id, { expand: ['line_items'] });
-      console.log("Metadata: " + paymentIntent.metadata);
+      const fullSession = await stripe.checkout.sessions.retrieve(session.id, { expand: ['line_items'] });
       const orderDetails = {
-        userId: paymentIntent?.metadata?.userId,
-        orderId: paymentIntent.metadata.orderId,
-        email: paymentIntent?.customer_details?.email,
-        name: paymentIntent?.customer_details?.name,
-        address: paymentIntent?.customer_details?.address,
-        totalAmount: paymentIntent.amount_total / 100,
-        paymentStatus: paymentIntent.payment_status,
-        status: paymentIntent.status,
+        userId: session.metadata?.userId,
+        orderId: session.metadata?.orderId,
+        email: session.customer_details?.email,
+        name: session.customer_details?.name,
+        address: session.customer_details?.address,
+        totalAmount: session.amount_total / 100,
+        paymentStatus: session.payment_status,
+        status: session.status,
+        createdAt: new Date(session.created * 1000).toISOString(), // when the order was placed
 
         items: fullSession.line_items.data.map((item) => ({
           name: item.description,
           quantity: item.quantity,
           price: item.price.unit_amount / 100,
-          sale: item?.sale?.unit_amount / 100,
         })),
       }
-      await addOrder(orderDetails, paymentIntent?.metadata?.orderId); // Add the order to the firebase database
+
+      // Fetches items and their quantity from the order
+      const items = JSON.parse(session.metadata?.items || "[]")
+        .map((item) => ({ id: item.id, quantity: item.q }));
+
+      if (items.length > 0) { // Reduce stock by order amount.
+        await reduceStock(session.metadata.orderId, items);
+        await loadProducts(); // Updates products for any new user or website refresh.
+      }
+
+      await addOrder(orderDetails, session.metadata?.orderId); // Add the order to the firebase database
+
     } catch (error) {
-      console.error(`Error retrieving session` + error.message);
-      res.status(400).send(`Internal server error`);
+      console.error(`Webhook failed: ` + error.message);
+      return res.status(500).send(`Internal server error`); // return: only one response. 500 makes Stripe retry.
     }
   }
-  res.status(200).send({ message: "Order Successfully added" });
+
+  res.status(200).send({ message: "Webhook received" });
 })
 
 router.get("/orders", verifyToken, async (req, res) => { // Returns the orders of the current user

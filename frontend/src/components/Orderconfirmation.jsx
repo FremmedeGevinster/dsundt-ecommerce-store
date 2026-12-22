@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from 'react'
+import React, { useContext, useState, useEffect, useRef } from 'react'
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from '../config/firebase';
 import { CartContext } from '../context/CartContext'
@@ -16,7 +16,7 @@ const formatPrice = (amount) =>
 
 function Orderconfirmation() {
     const AuthCon = useContext(UserContext);
-    const { products } = useContext(DBContext);
+    const { products, refreshProducts } = useContext(DBContext);
     const { resetCart } = useContext(CartContext)
 
     // Finds the full product (with images) for an ordered item
@@ -29,11 +29,17 @@ function Orderconfirmation() {
 
     const [data, setData] = useState(null)
     const [takingLong, setTakingLong] = useState(false);
+    const handledOrder = useRef(false);
 
-    // Clears cart on success.
+    // Once the order is confirmed: empty the cart and reload products so stock is up to date (only once)
     useEffect(() => {
+        if (!data || handledOrder.current) return;
+        handledOrder.current = true;
+
+        if (user) localStorage.setItem(`cart ${user.uid}`, JSON.stringify([]));
         resetCart();
-    }, [])
+        refreshProducts?.();
+    }, [data]);
 
     // If the order hasn't arrived after 20 seconds, show a message instead of spinning forever
     useEffect(() => {

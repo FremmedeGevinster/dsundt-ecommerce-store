@@ -17,6 +17,19 @@ export const DBContextProvider = ({ children }) => {
         setHasRan(true);
     }
 
+    // Loads products from the backend. Runs on app start, and again after an order
+    const refreshProducts = async () => {
+        const data = await fetchProductsBackend();   // your existing fetch function
+        if (data) setProducts(data);
+    };
+
+    useEffect(() => {
+        refreshProducts();
+    }, []);
+
+    // ...and in the provider:
+    <DBContext.Provider value={{ products, refreshProducts, /* ...the rest */ }}></DBContext.Provider>
+
     useEffect(() => { // On mount - fetch favorite products of user.
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser?.uid) {
@@ -26,15 +39,7 @@ export const DBContextProvider = ({ children }) => {
         return () => {
             unsubscribe();
         }
-    }, []); 
-
-    useEffect(() => { // Fetches and sets the produtcs to display
-        const getProducts = async () => {
-            const products = await fetchProductsBackend();
-            setProducts(products);
-        }
-        getProducts();
-    }, [])
+    }, []);
 
     const fetchProductsBackend = async () => { // Getting the product list that the backend has stored, includes stock.
         try {
@@ -54,13 +59,13 @@ export const DBContextProvider = ({ children }) => {
     }
 
     const fetchFavoriteProducts = async () => { // Get favorite products of the user
-        if (!user) return [];                                        
+        if (!user) return [];
         try {
-            const token = await user.getIdToken();                   
+            const token = await user.getIdToken();
             const response = await fetch(`http://localhost:4000/favoriteProducts`, {
                 method: "GET",
                 headers: {
-                    "Authorization": "Bearer " + token,              
+                    "Authorization": "Bearer " + token,
                 },
             });
             if (response.ok) { // Add the favorites to the user's FE by updating the state
@@ -130,42 +135,18 @@ export const DBContextProvider = ({ children }) => {
         return newArray
     }
 
-
-    // ! TESTING FUNCTIONS:
-
-
-    /* const addOrder = async () => {
-        try {
-            const response = await fetch("http://localhost:4000/addOrder", {
-                method: "POST",
-                credentials: "include",
-            });
-            if (response.ok) {
-                const data = await response.json();
-                console.log(`Success updating orders: ${data.message}`);
-            } else {
-                const errorData = await response.json();
-                console.log(`Error in updating orders: ${errorData.message}`);
-            }
-
-        } catch (error) {
-            console.log("Error occured adding order: " + error);
-        }
-    } */
-
     const fetchOrders = async () => {
-        if (!user) return null;                                         
+        if (!user) return null;
         try {
-            const token = await user.getIdToken();                      
-            const response = await fetch(`http://localhost:4000/orders`, { 
+            const token = await user.getIdToken();
+            const response = await fetch(`http://localhost:4000/orders`, {
                 method: "GET",
                 headers: {
-                    "Authorization": "Bearer " + token,                
+                    "Authorization": "Bearer " + token,
                 },
             });
             if (response.ok) {
                 const data = await response.json();
-                console.log("ORDER DATA FETCHED SUCCESSFULLY:", data.data);
                 return data.data;
             } else {
                 const data = await response.json();
@@ -188,7 +169,7 @@ export const DBContextProvider = ({ children }) => {
     }, [user]);
 
     return (
-        <DBContext.Provider value={{ products, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory, fetchOrders }}>
+        <DBContext.Provider value={{ products, refreshProducts, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory, fetchOrders }}>
             {children}
         </DBContext.Provider>
     )

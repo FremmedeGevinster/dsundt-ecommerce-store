@@ -5,7 +5,6 @@ let products = [];
 const loadProducts = async () => {
     const snapshot = await db.collection("products").get();
     products = snapshot.docs.map((doc) => doc.data()).sort((a, b) => a.id - b.id);
-    console.log(`Loaded ${products.length} products from Firestore`);
 };
 
 const fetchCurrentProducts = () => { // Fetches the current products from the BE (Just hardcoded for this project)
@@ -22,33 +21,27 @@ const checkAvailability  = (id) => { // Returns how many items are availible of 
     }
 }
 
-const changeProductAmount = (id, amount) => { // Returns a new Array of products with amount removed from productID. Takes products from original Productlist. Negative numbers adds items.
-    try {
-        const newProducts = products.map((item) => {
-            // Finds the correct item
-            if (item.id === id) {
-                // Removes the amount of items availible
-                item.amount -= amount;
-                if (item.amount < 0) {
-                    console.log(`Could not change product amount. Current amount: ${item.amount+amount}, change wanted: ${amount}`);
-                    item.amount += amount;
-                    return item;
-                } else {
-                    console.log(`Successfully changed amount of item(${id}) : [${item.amount + amount} -> ${item.amount}]`);
-                    return item;
-                }
-            } else { 
-                // Returns items not related to the product to change
-                return item;
-            }
+// Lowers stock for a paid order
+const reduceStock = async (orderId, items) => { // items: [{ id, quantity }]
+    const markerRef = db.collection("stockUpdates").doc(orderId); // remembers handled orders
+
+    await db.runTransaction(async (transaction) => {
+        // Firestore transactions must do all reads before any writes
+        const marker = await transaction.get(markerRef);
+        if (marker.exists) return; // this order already reduced stock
+
+        const refs = items.map((item) => db.collection("products").doc(String(item.id)));
+        const docs = await Promise.all(refs.map((ref) => transaction.get(ref)));
+
+        docs.forEach((doc, i) => {
+            if (!doc.exists) return; // product removed since checkout, skip it
+            const stock = doc.data().stock ?? 0;
+            transaction.update(refs[i], { stock: Math.max(0, stock - items[i].quantity) });
         });
-        // Returns the new ProductArray.
-        return newProducts;
-    } catch (error) {
-        console.error(error);
-        return;
-    }
-}
+
+        transaction.set(markerRef, { items, handledAt: new Date() });
+    });
+};
 
 // ! Firestore upload
 
@@ -95,4 +88,4 @@ if (require.main === module) {
         });
 }
 
-module.exports = { fetchCurrentProducts, checkAvailability, seedProducts, loadProducts }
+module.exports = { fetchCurrentProducts, checkAvailability, seedProducts, loadProducts, reduceStock }

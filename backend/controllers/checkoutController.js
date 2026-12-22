@@ -31,6 +31,7 @@ exports.createCheckoutSession = async (req, res) => { // Creates a checkout sess
             metadata: { // Sends metadata for webhook 
                 userId: req.user.uid,
                 orderId: uniqueId,
+                items: JSON.stringify(req.body.items.map((item) => ({ id: item.id, q: item.amount }))), // Used for reducing firebase stock.
             },
             billing_address_collection: "required"
         })
