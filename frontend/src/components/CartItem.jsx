@@ -21,11 +21,10 @@ function CartItem({ product, error }) {
 
   // Hide the stock error once the quantity is lowered to what's available
   useEffect(() => {
-    if (currentError?.message && product.amount <= currentError?.product?.amount) {
+    if (currentError?.message && product.stock <= currentError?.product?.stock) {
       setCurrentError("");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [product.amount]);
+  }, [product.stock]);
 
   const hasError = Boolean(currentError?.message);
   const isFav = (currentFavorites || []).map(String).includes(String(product.id));
@@ -44,6 +43,12 @@ function CartItem({ product, error }) {
 
     addProductFavorite(updated);
   };
+
+  const handleOutOfStock = () => {
+    if (product.amount <= product.stock + 1) {
+      setCurrentError(null);
+    }
+  }
 
   const stepButton = 'flex h-8 w-8 items-center justify-center text-lg text-gray-700 transition-colors duration-200 hover:bg-gray-100 hover:text-pmOran';
 
@@ -93,7 +98,7 @@ function CartItem({ product, error }) {
 
         {hasError && (
           <p className='rounded-md bg-red-50 px-3 py-2 text-sm text-red-600'>
-            {currentError.status}. Only {currentError.product?.amount} left.
+            {currentError.status}. Only {currentError.product?.stock} left.
           </p>
         )}
 
@@ -101,7 +106,7 @@ function CartItem({ product, error }) {
           <div>
             <p className='mb-1 text-xs text-gray-500'>Quantity</p>
             <div className='flex select-none items-center overflow-hidden rounded-full border border-gray-300'>
-              <button type="button" onClick={() => subtractFromCart(product)} aria-label="Decrease quantity" className={stepButton}>
+              <button type="button" onClick={() => {subtractFromCart(product); handleOutOfStock()}} aria-label="Decrease quantity" className={stepButton}>
                 −
               </button>
               <span className='w-8 text-center text-sm font-medium'>{product.amount}</span>

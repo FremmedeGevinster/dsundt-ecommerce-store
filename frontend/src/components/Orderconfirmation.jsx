@@ -1,6 +1,7 @@
 import React, { useContext, useState, useEffect } from 'react'
 import { doc, onSnapshot } from "firebase/firestore";
 import { db } from '../config/firebase';
+import { CartContext } from '../context/CartContext'
 import { UserContext } from '../context/AuthContext';
 import { DBContext } from '../context/DataBaseContext';
 import { Link, useSearchParams } from "react-router-dom";
@@ -16,6 +17,7 @@ const formatPrice = (amount) =>
 function Orderconfirmation() {
     const AuthCon = useContext(UserContext);
     const { products } = useContext(DBContext);
+    const { resetCart } = useContext(CartContext)
 
     // Finds the full product (with images) for an ordered item
     const findProduct = (name) => (products || []).find((product) => product?.title === name);
@@ -27,6 +29,11 @@ function Orderconfirmation() {
 
     const [data, setData] = useState(null)
     const [takingLong, setTakingLong] = useState(false);
+
+    // Clears cart on success.
+    useEffect(() => {
+        resetCart();
+    }, [])
 
     // If the order hasn't arrived after 20 seconds, show a message instead of spinning forever
     useEffect(() => {

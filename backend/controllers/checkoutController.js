@@ -4,11 +4,10 @@ const { v4: uuidv4 } = require("uuid");
 
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 
-const products = fetchCurrentProducts();
-
 exports.createCheckoutSession = async (req, res) => { // Creates a checkout session using stripe
     try {
         const uniqueId = uuidv4();
+        const products = fetchCurrentProducts();
 
         const session = await stripe.checkout.sessions.create({
             payment_method_types: ["card"],
@@ -22,7 +21,7 @@ exports.createCheckoutSession = async (req, res) => { // Creates a checkout sess
                             name: storeItem.title,
                             images: storeItem.images,
                         },
-                        unit_amount: storeItem.sale ? storeItem.sale * 100 : storeItem.price * 100,
+                        unit_amount: Math.round(storeItem.sale ? storeItem.sale * 100 : storeItem.price * 100),
                     },
                     quantity: item.amount,
                 }

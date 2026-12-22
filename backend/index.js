@@ -1,7 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const router = require('./routes/router.js');
-const bodyParser = require("body-parser")
+const bodyParser = require("body-parser");
+const { loadProducts } = require('./controllers/productController.js');
 require("dotenv/config")
 
 const app = express();
@@ -27,6 +28,16 @@ app.use((err, req, res, next) => {
 
 const port = process.env.PORT
 
-const server = app.listen(port, () => {
-    console.log("server is running on port " +  `${port}`);
-})
+const start = async () => {
+    try {
+        await loadProducts();   // load products from Firestore once, before accepting requests
+        app.listen(port, () => {
+            console.log("server is running on port " + port);
+        });
+    } catch (error) {
+        console.error("Failed to start server:", error);
+        process.exit(1);
+    }
+};
+
+start();

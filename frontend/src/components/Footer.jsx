@@ -105,6 +105,10 @@ function Footer() {
                 </FooterSection>
             </div>
 
+            <div className='w-full flex justify-center pb-8 text-gray-600'>
+                <p>*All footer links are for display only*</p>
+            </div>
+
             <div className='bg-gray-900'>
                 <div className='mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-1 px-4 py-5 text-xs text-gray-400 sm:flex-row md:px-10'>
                     <p>© {new Date().getFullYear()} David online store</p>
