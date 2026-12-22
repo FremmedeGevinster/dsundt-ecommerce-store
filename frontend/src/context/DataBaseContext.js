@@ -7,7 +7,6 @@ export const DBContext = createContext();
 
 export const DBContextProvider = ({ children }) => {
 
-    let data;
     const context = useContext(UserContext);
     const { user } = context;
     const [products, setProducts] = useState([]); // Current products in view;
@@ -110,7 +109,7 @@ export const DBContextProvider = ({ children }) => {
     const fetchProductsSameCategory = (productID) => { // Fetches products with same category, excluding the same product
         const currentItem = products.find(item => item.id === productID);
         const result = products.filter(product => {
-            if (product.category.id === currentItem?.category.id && product.id !== currentItem.id) {
+            if (product?.category === currentItem?.category && product.id !== currentItem.id) {
                 return product;
             }
         });

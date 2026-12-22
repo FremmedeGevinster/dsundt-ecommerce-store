@@ -39,7 +39,7 @@ function ProductDetails() {
     );
   }
 
-  const outOfStock = currentItem.amount <= 0;
+  const outOfStock = currentItem.stock <= 0;
   const isFav = (currentFavorites || []).map(String).includes(String(currentItem.id));
 
   // Add or remove this product from the user's favorites
@@ -111,9 +111,9 @@ function ProductDetails() {
 
           {/* Info */}
           <div className='flex flex-col'>
-            {currentItem.category?.name && (
+            {currentItem.category && (
               <p className='text-xs font-medium uppercase tracking-wider text-gray-400'>
-                {currentItem.category.name}
+                {currentItem.category}
               </p>
             )}
             <h1 className='mt-2 text-2xl font-semibold text-gray-900 sm:text-3xl'>{currentItem.title}</h1>

@@ -6,13 +6,13 @@ import { DBContext } from '../context/DataBaseContext';
 import ProductContainer from './ProductContainer';
 
 // Category names and the category id they have in the product data
+// Category names shown on the page, and the "category" value the products use
 const CATEGORIES = [
-  { name: "All Products", id: 0 },
-  { name: "Clothes", id: 1 },
-  { name: "Electronics", id: 2 },
-  { name: "Furniture", id: 3 },
-  { name: "Tech", id: 4 },
-  { name: "Miscellaneous", id: 5 },
+  { name: "All Products", value: "all" },
+  { name: "Beauty", value: "beauty" },
+  { name: "Fragrances", value: "fragrances" },
+  { name: "Furniture", value: "furniture" },
+  { name: "Groceries", value: "groceries" },
 ];
 
 const PER_PAGE_OPTIONS = [8, 12, 16, 24];
@@ -80,9 +80,12 @@ function Categories() {
         product?.title?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
+    
     const category = CATEGORIES.find((c) => c.name === categoryName);
-    if (!category || category.id === 0) return allProducts;
-    return allProducts.filter((product) => product?.category?.id === category.id);
+    if (!category || category.value === "all") return allProducts;
+    return allProducts.filter(
+      (product) => product?.category?.toLowerCase() === category.value
+    );
   };
 
   const filteredProducts = filterBy(activeCategory);

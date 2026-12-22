@@ -11,7 +11,7 @@ function Product({ object, handleFav, displayButton }) {
     const [currentPic, setCurrentPic] = useState(0);
 
     const isFav = (currentFavorites || []).map(String).includes(String(object.id));
-    const outOfStock = object.amount <= 0;
+    const outOfStock = object.stock <= 0;
     const imageCount = object.images?.length || 0;
 
     const nextPicture = () => { // Cycle through the product images, back to the first after the last
