@@ -4,16 +4,17 @@ import { IoIosArrowForward } from "react-icons/io";
 import ProductContainer from './ProductContainer'
 import { DBContext } from '../context/DataBaseContext';
 
-import Hero from "../pictures/HeroPicture.jpeg"
+import Hero from "../pictures/newHeroMed.jpg"
+import HeroSmall from "../pictures/newHeroSma.jpg"
 
-// Category ids in the product data and the names the Categories page uses
-const CATEGORY_NAMES = {
-  1: "Clothes",
-  2: "Electronics",
-  3: "Furniture",
-  4: "Tech",
-  5: "Miscellaneous",
-};
+// Category names shown on the page, and the "category" value the products use
+const CATEGORY_NAMES = [
+  { name: "All Categories", value: "all", image: HeroSmall },
+  { name: "Beauty", value: "beauty" },
+  { name: "Fragrances", value: "fragrances" },
+  { name: "Furniture", value: "furniture" },
+  { name: "Groceries", value: "groceries" },
+];
 
 // Heading with a "View all" link on the right
 function SectionHeader({ title, onViewAll }) {
@@ -44,11 +45,12 @@ function Home() {
     navigate("/categories", { state: { category: categoryQuery } });
   }
 
-  // One tile per category, using the category picture from the product data
-  const categories = Object.entries(CATEGORY_NAMES)
-    .map(([id, name]) => {
-      const product = allProducts.find((p) => String(p?.category?.id) === id);
-      return product ? { name, image: product.category?.image || product.images?.[0] } : null;
+  // One tile per category, using its own picture or the first product's picture
+  const categories = CATEGORY_NAMES.map((category) => {
+      if (category.image) return { name: category.name, image: category.image }; // entry has its own picture
+
+      const product = allProducts.find((p) => p?.category?.toLowerCase() === category.value);
+      return product ? { name: category.name, image: product.images?.[0] } : null;
     })
     .filter(Boolean);
 
@@ -60,16 +62,16 @@ function Home() {
         <section className='grid grid-cols-1 overflow-hidden rounded-2xl bg-gray-100 md:grid-cols-2'>
           <div className='flex flex-col items-start justify-center gap-6 p-8 sm:p-12 lg:p-16'>
             <span className='rounded-full bg-white px-3 py-1 text-xs font-medium uppercase tracking-wider text-pmOran shadow-sm'>
-              New Arrivals
+              Home & lifestyle
             </span>
             <h1 className='text-4xl font-semibold leading-tight text-gray-900 sm:text-5xl lg:text-6xl'>
-              Autumn Collection
+              Make your home feel like you
             </h1>
             <p className='max-w-sm text-gray-600'>
-              Check out our new Autumn collection, perfect for the colder weather.
+              From cozy furniture to signature scents, find the pieces that fit your everyday.
             </p>
             <button type="button" className='button h-12 px-8 text-base' onClick={() => handleNavigation("All Products")}>
-              Shop now
+              Explore the shop
             </button>
           </div>
           {/* Portrait photo shown as a framed picture instead of being stretched across the whole half */}
@@ -79,7 +81,7 @@ function Home() {
               <img
                 className='relative aspect-[3/4] w-full rounded-2xl object-cover shadow-lg'
                 src={Hero}
-                alt="Model wearing the autumn collection"
+                alt="A calm, cozy living space"
               />
             </div>
           </div>
@@ -88,20 +90,20 @@ function Home() {
         {/* New arrivals */}
         <section id='arrivals'>
           <SectionHeader title="New Arrivals" onViewAll={() => handleNavigation("All Products")} />
-          <ProductContainer displayProducts={allProducts.slice(0, 4)} limit={4} />
+          <ProductContainer displayProducts={allProducts.slice(0, 4)} limit={4} center />
         </section>
 
-        {/* Shop by category */}
+        {/* Shop by category: flex + wrap so a leftover tile on the last row is centered */}
         {categories.length > 0 && (
           <section>
             <SectionHeader title="Shop by category" />
-            <div className='grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-5'>
+            <div className='flex flex-wrap justify-center gap-3 sm:gap-5'>
               {categories.map((category) => (
                 <button
                   type="button"
                   key={category.name}
                   onClick={() => handleNavigation(category.name)}
-                  className='group relative aspect-square overflow-hidden rounded-xl bg-gray-100 text-left'
+                  className='group relative aspect-square w-[calc(50%_-_0.375rem)] overflow-hidden rounded-xl bg-gray-100 text-left sm:w-[calc(33.333%_-_0.834rem)] lg:w-[calc(20%_-_1rem)]'
                 >
                   <img
                     src={category.image}
@@ -122,7 +124,7 @@ function Home() {
         {/* Browse all */}
         <section>
           <SectionHeader title="Browse all" onViewAll={() => handleNavigation("All Products")} />
-          <ProductContainer displayProducts={allProducts.slice(4, 8)} limit={4} />
+          <ProductContainer displayProducts={allProducts.slice(4, 8)} limit={4} center />
           <div className='mt-10 flex justify-center'>
             <button type="button" onClick={() => handleNavigation("All Products")} className='button-outline h-12 px-8 text-base'>
               Browse all products

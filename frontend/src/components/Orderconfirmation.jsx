@@ -14,6 +14,10 @@ import { MdOutlineLocalShipping } from "react-icons/md";
 const formatPrice = (amount) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(amount) || 0);
 
+// Formats a saved date, e.g. "2026-12-26T14:03:00.000Z" -> "Dec 26, 2026"
+const formatDate = (isoDate) =>
+    isoDate ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(isoDate)) : null;
+
 function Orderconfirmation() {
     const AuthCon = useContext(UserContext);
     const { products, refreshProducts } = useContext(DBContext);
@@ -121,6 +125,7 @@ function Orderconfirmation() {
                     <p className='text-sm text-gray-400'>We have received your order successfully. Your order summary is below.</p>
                     <div className='mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-gray-500'>
                         <span className='rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-700'>{`Order #${data.orderId}`}</span>
+                        {data.createdAt && <span>Placed on {formatDate(data.createdAt)}</span>}
                     </div>
                 </div>
 

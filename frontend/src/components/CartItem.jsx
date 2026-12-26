@@ -118,7 +118,7 @@ function CartItem({ product, error }) {
 
           <div className='text-right'>
             <p className='text-xs text-gray-500'>Total</p>
-            <p className='text-lg font-semibold text-gray-900'>${lineTotal} USD</p>
+            <p className='text-lg font-semibold text-gray-900'>${lineTotal.toFixed(2)} USD</p>
           </div>
         </div>
       </div>

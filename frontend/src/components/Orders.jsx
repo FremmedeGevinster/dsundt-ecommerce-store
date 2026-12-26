@@ -9,6 +9,10 @@ import { FiChevronDown, FiPackage } from "react-icons/fi";
 const formatPrice = (amount) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(amount) || 0);
 
+// Formats a saved date, e.g. "2026-12-26T14:03:00.000Z" -> "Dec 26, 2026"
+const formatDate = (isoDate) =>
+  isoDate ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(isoDate)) : null;
+
 function Orders() {
   const { fetchOrders, products } = useContext(DBContext);
   const { user } = useContext(UserContext);
@@ -51,8 +55,9 @@ function Orders() {
   // Finds the full product (image, current price) for an ordered item
   const findProduct = (name) => (products || []).find((product) => product?.title === name);
 
-  const orderKeys = Object.keys(orders || {});
-
+  const orderKeys = Object.keys(orders || {}).sort(
+    (a, b) => new Date(orders[b]?.createdAt || 0) - new Date(orders[a]?.createdAt || 0)
+  );
   return (
     <div className='mx-auto w-full max-w-[800px] px-4 py-10 sm:py-12'>
 
@@ -109,6 +114,7 @@ function Orders() {
                     <p className='truncate font-medium text-gray-900'>#{order?.orderId || orderKey}</p>
                     <p className='mt-0.5 text-sm text-gray-500'>
                       {itemCount} {itemCount === 1 ? "item" : "items"}
+                      {order?.createdAt && ` · ${formatDate(order.createdAt)}`}
                     </p>
                   </div>
                   <div className='flex shrink-0 items-center gap-4'>
