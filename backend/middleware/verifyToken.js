@@ -1,4 +1,4 @@
-const { admin } = require("../config/firebase-config")
+const { auth } = require("../config/firebase-config")
 
 const verifyToken = async (req, res, next) => { // Verifies firebase token
   const header = req.headers.authorization || "";
@@ -9,7 +9,7 @@ const verifyToken = async (req, res, next) => { // Verifies firebase token
   }
 
   try {
-    const decoded = await admin.auth().verifyIdToken(token);
+    const decoded = await auth.verifyIdToken(token);
     req.user = { uid: decoded.uid, email: decoded.email };
     next();
   } catch (error) {
