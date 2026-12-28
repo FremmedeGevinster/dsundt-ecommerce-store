@@ -1,4 +1,4 @@
-const { fetchCurrentProducts, checkAvailability, loadProducts } = require("../controllers/productController");
+const { fetchCurrentProducts, loadProducts } = require("../controllers/productController");
 
 const checkAvailabilityOfOrder = async (req, res, next) => { // Middleware to check availability of the order
     try {
@@ -10,8 +10,7 @@ const checkAvailabilityOfOrder = async (req, res, next) => { // Middleware to ch
             const currentProduct = currentProducts.find((item) => item.id === orderItem.id);
 
             if (currentProduct) {
-                if (orderItem.amount > currentProduct.stock) {
-                    // If out of stock, send a response and exit
+                if (orderItem.amount > currentProduct.stock) { // Out of stock
                     return res.status(400).json({
                         message: `Item "${currentProduct.title}" is out of stock. Available amount: ${currentProduct.stock}, requested amount: ${orderItem.amount}`,
                         status: 'Out of Stock',
@@ -23,7 +22,7 @@ const checkAvailabilityOfOrder = async (req, res, next) => { // Middleware to ch
                 return res.status(400).json({ message: "No such item found while checking availability" });
             }
         }
-        next(); // Only call next() if all checks are passed
+        next(); // All items in stock.
     } catch (error) {
         console.error("Availability check failed:", error);
         res.status(500).json({ message: "Could not check availability, please try again." });

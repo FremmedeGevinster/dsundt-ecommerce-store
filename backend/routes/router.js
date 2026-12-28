@@ -5,28 +5,13 @@ const { checkAvailabilityOfOrder } = require("../middleware/checkAvailability")
 const { fetchCurrentProducts } = require("../controllers/productController")
 const { addOrder, fetchOrders, fetchFavorites, updateFavorite } = require("../controllers/databaseController")
 const router = express.Router()
-const { admin } = require("../config/firebase-config");
 const verifyToken = require("../middleware/verifyToken");
 const { reduceStock, loadProducts } = require("../controllers/productController");
 
 const stripe = require("stripe")(process.env.STRIPE_SECRET_KEY)
 const endpointSecret = process.env.ENDPOINT_SECRET
 
-router.post("/create-checkout-session", verifyToken, checkAvailabilityOfOrder, createCheckoutSession); // Creating the checkoutSession, checks user and availability of items first.
-
-router.get("/userID", (req, res) => { // Returns the idToken of the user
-  // Fetch token from cookies
-  const token = req.cookies.authToken;
-  if (!token) return res.status(401).json({ message: "No Token (router)" });
-  try {
-    // Verify jwt token
-    const decoded = jwt.verify(token);
-    return res.status(200).send({ userID: decoded.userID });
-  } catch (error) {
-    console.error("Token verification failed:", error.message);
-    return res.status(403).json({ message: "Forbidden - Invalid Token" });
-  }
-});
+router.post("/create-checkout-session", verifyToken, checkAvailabilityOfOrder, createCheckoutSession); // Creating the checkoutSession
 
 router.get("/products", (req, res) => { // Returns the productlist
   const products = fetchCurrentProducts();
@@ -61,7 +46,7 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
         totalAmount: session.amount_total / 100,
         paymentStatus: session.payment_status,
         status: session.status,
-        createdAt: new Date(session.created * 1000).toISOString(), // when the order was placed
+        createdAt: new Date(session.created * 1000).toISOString(), 
 
         items: fullSession.line_items.data.map((item) => ({
           name: item.description,

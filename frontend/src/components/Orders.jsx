@@ -5,11 +5,11 @@ import { UserContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
 import { FiChevronDown, FiPackage } from "react-icons/fi";
 
-// Formats a number as a price, e.g. 59 -> "$59.00"
+// Formats a number as a price: 59 -> "$59.00"
 const formatPrice = (amount) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(amount) || 0);
 
-// Formats a saved date, e.g. "2026-12-26T14:03:00.000Z" -> "Dec 26, 2026"
+// Formats a saved date: "2026-12-26T14:03:00.000Z" -> "Dec 26, 2026"
 const formatDate = (isoDate) =>
   isoDate ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(isoDate)) : null;
 
@@ -18,9 +18,9 @@ function Orders() {
   const { user } = useContext(UserContext);
   const { resetCart } = useContext(CartContext);
 
-  const [orders, setOrders] = useState({});        // { ORDERID: {ORDER}, ORDERID2: {ORDER2} }
+  const [orders, setOrders] = useState({});        // { ORDERID: {order}, ORDERID2: {order} }
   const [loading, setLoading] = useState(true);
-  const [openOrders, setOpenOrders] = useState({}); // which orders are expanded
+  const [openOrders, setOpenOrders] = useState({}); // Expanded orders
 
   const toggleOrder = (orderKey) => {
     setOpenOrders((prev) => ({ ...prev, [orderKey]: !prev[orderKey] }));
@@ -102,7 +102,7 @@ function Orders() {
             return (
               <div key={orderKey} className='overflow-hidden rounded-xl border border-gray-200 bg-white'>
 
-                {/* Order summary row (click to expand) */}
+                {/* Order summary row */}
                 <button
                   type="button"
                   onClick={() => toggleOrder(orderKey)}

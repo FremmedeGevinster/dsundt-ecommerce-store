@@ -49,9 +49,7 @@ function Categories() {
   const [perPage, setPerPage] = useState(8);
   const [currentPage, setCurrentPage] = useState(0); // 0-based
 
-  // Read search / category from the link that brought us here.
-  // A plain link to /categories (e.g. from the navbar) resets to All Products.
-  useEffect(() => {
+  useEffect(() => { // Updates active category from location state
     const { search, category } = location.state || {};
     if (search) {
       setSearchTerm(search);

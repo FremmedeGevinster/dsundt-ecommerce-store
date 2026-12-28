@@ -11,26 +11,17 @@ export const DBContextProvider = ({ children }) => {
     const { user } = context;
     const [products, setProducts] = useState([]); // Current products in view;
     const [currentFavorites, setCurrentFavorites] = useState([]);
-    const [hasRan, setHasRan] = useState(false);
 
-    const changeRan = () => {
-        setHasRan(true);
-    }
-
-    // Loads products from the backend. Runs on app start, and again after an order
-    const refreshProducts = async () => {
-        const data = await fetchProductsBackend();   // your existing fetch function
+    const refreshProducts = async () => { // Updates products from Database.
+        const data = await fetchProductsBackend(); 
         if (data) setProducts(data);
     };
 
-    useEffect(() => {
+    useEffect(() => { // Fetch products from Backend on startup.
         refreshProducts();
     }, []);
 
-    // ...and in the provider:
-    <DBContext.Provider value={{ products, refreshProducts, /* ...the rest */ }}></DBContext.Provider>
-
-    useEffect(() => { // On mount - fetch favorite products of user.
+    useEffect(() => { // On mount - fetch favorite products of user from backend.
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser?.uid) {
                 fetchFavoriteProducts();
@@ -87,20 +78,20 @@ export const DBContextProvider = ({ children }) => {
 
 
     const addProductFavorite = async (favoritesArray) => { // Add a product to favorites
-        if (!user) return;                                     // Not logged in, do nothing
+        if (!user) return;                                     
         try {
             const token = await user.getIdToken();             // Get the Firebase token
             const response = await fetch("http://localhost:4000/addFavoriteProducts", { // Update the favorite products of the user on backend
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization": "Bearer " + token,        // Send the token
+                    "Authorization": "Bearer " + token,        // Sending user token
                 },
                 body: JSON.stringify({
-                    data: favoritesArray,                      // no userId, the server takes it from the token
+                    data: favoritesArray,                     
                 })
             });
-            if (response.ok) { // If successful, update the favorites on the FE
+            if (response.ok) { // If successful, update the favorites for the user
                 setCurrentFavorites(favoritesArray);
             } else {
                 const data = await response.json();
@@ -135,7 +126,7 @@ export const DBContextProvider = ({ children }) => {
         return newArray
     }
 
-    const fetchOrders = async () => {
+    const fetchOrders = async () => { // Gets all the orders for the user.
         if (!user) return null;
         try {
             const token = await user.getIdToken();
@@ -155,11 +146,10 @@ export const DBContextProvider = ({ children }) => {
             }
         } catch (error) {
             console.error(`Error occured during fetching of orders: ${error}`)
-            return null;                                                // CHANGED: return null on error too
+            return null;                                                
         }
     }
 
-    // ! Syncing favorites from DB, turned off to prevent excess firebase calls. 
     useEffect(() => { // Get the user's favorites from DB when the user is known
         if (!user) {
             setCurrentFavorites([]); // logged out (or not loaded yet), no favorites
@@ -169,7 +159,7 @@ export const DBContextProvider = ({ children }) => {
     }, [user]);
 
     return (
-        <DBContext.Provider value={{ products, refreshProducts, fetchFavoriteProducts, addProductFavorite, currentFavorites, changeRan, hasRan, fetchProductsSameCategory, fetchOrders }}>
+        <DBContext.Provider value={{ products, refreshProducts, fetchFavoriteProducts, addProductFavorite, currentFavorites, fetchProductsSameCategory, fetchOrders }}>
             {children}
         </DBContext.Provider>
     )

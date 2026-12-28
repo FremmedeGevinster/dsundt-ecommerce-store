@@ -10,11 +10,11 @@ import { FiCreditCard } from "react-icons/fi";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { MdOutlineLocalShipping } from "react-icons/md";
 
-// Formats a number as a price, e.g. 59 -> "$59.00", 59.999 -> "$60.00"
+// Formats a number as a price: 59 -> "$59.00", 59.999 -> "$60.00"
 const formatPrice = (amount) =>
     new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(amount) || 0);
 
-// Formats a saved date, e.g. "2026-12-26T14:03:00.000Z" -> "Dec 26, 2026"
+// Formats a saved date: "2026-12-26T14:03:00.000Z" -> "Dec 26, 2026"
 const formatDate = (isoDate) =>
     isoDate ? new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(new Date(isoDate)) : null;
 
@@ -23,7 +23,6 @@ function Orderconfirmation() {
     const { products, refreshProducts } = useContext(DBContext);
     const { resetCart } = useContext(CartContext)
 
-    // Finds the full product (with images) for an ordered item
     const findProduct = (name) => (products || []).find((product) => product?.title === name);
 
 

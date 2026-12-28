@@ -11,9 +11,8 @@ export const CartContectProvider = ({ children }) => {
     const [cart, setCart] = useState([]);
     const [total, setTotal] = useState(0);
     const [counter, setCounter] = useState(0);
-    const [hasRan, setHasRan] = useState(false)
 
-    useEffect(() => { // When user is logged in, fetch their favorites from localstorage to display. Can let BE do this alone, but this application focueses on Localstorage for favorites, as it is quicker, although it is updated through BE afterwards to make sure its synced. (Localstorage updates, then its updated on DB)
+    useEffect(() => { // Updates cart from localstorage from last session.
         if (user) {
             const currentSaved = localStorage?.getItem(`cart ${user?.uid}`);
             if (currentSaved?.length > 0) { // If something exists from before, update cart
@@ -31,22 +30,13 @@ export const CartContectProvider = ({ children }) => {
         }
     }, [user])
 
-    useEffect(() => { // When cart changes for the user, update the localstorage to keep track of current cart. Only removed when user removes items from cart or purchases said items.
+    useEffect(() => { // Updates localstorage (cart) on cart change.
         if (user?.uid) {
-            if (!hasRan) {
-                if (cart?.length === 0) {
-                    return;
-                } else {
-                    localStorage.setItem(`cart ${user.uid}`, JSON.stringify(cart));
-                }
-            } else {
-                localStorage.setItem(`cart ${user.uid}`, JSON.stringify(cart));
-            }
-            setHasRan(true);
+            localStorage.setItem(`cart ${user.uid}`, JSON.stringify(cart) || []);
         }
     }, [cart])
 
-    useEffect(() => {
+    useEffect(() => { // Updates cart price on cart change.
         const newTotal = (cart ?? []).reduce((accumulator, item) => {
             const price = item?.sale ? item.sale : item.price;
             return accumulator + (price * item.amount);
@@ -54,7 +44,7 @@ export const CartContectProvider = ({ children }) => {
         setTotal(newTotal);
     }, [cart]);
 
-    const payment = async (setError) => {                       
+    const payment = async (setError) => {   // Handle purchase button                 
         if (user) {
             const cartItems = fetchCartItems();
             if (cartItems.length === 0) {
@@ -101,7 +91,7 @@ export const CartContectProvider = ({ children }) => {
 
     function addToCart(product) { // Adds the product to cart
         const foundItem = cart.find(item => item.id === product.id);
-        if (foundItem) { // Item exist in cart
+        if (foundItem) { 
             const updatedCart = cart.map(item => { // Loop current cart
                 if (item.id === product.id) { // Product already in cart
                     return { ...item, amount: foundItem.amount + 1 }
@@ -113,7 +103,6 @@ export const CartContectProvider = ({ children }) => {
         } else { // item doesnt exist in cart
             setCart([...cart, { ...product, amount: 1 }]); // adding item to cart
         }
-        //setTotal(total + product?.sale ? product.sale : product.price);
         setCounter(counter + 1);
     }
 
@@ -122,7 +111,6 @@ export const CartContectProvider = ({ children }) => {
         if (ItemExists) {
             const updatedCart = cart.filter(item => item.id !== product.id);
             setCart(updatedCart);
-            //setTotal(total - (product.price * product.amount));
             setCounter(counter - product.amount);
         } else {
             console.log("No such items in cart!");
@@ -145,7 +133,6 @@ export const CartContectProvider = ({ children }) => {
                 });
                 setCart(updatedCart);
             }
-            //setTotal(total - product.price);
             setCounter(counter - 1);
         } else {
             console.log("No such items in cart!");
@@ -164,7 +151,6 @@ export const CartContectProvider = ({ children }) => {
                 }
             });
             setCart(updatedCart);
-            //setTotal(total + product?.sale ? product.sale : product.price);
             setCounter(counter + 1);
         } else {
             console.log("No such items in cart!");

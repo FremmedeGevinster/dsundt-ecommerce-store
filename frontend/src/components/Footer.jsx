@@ -10,8 +10,7 @@ const infoLinks = [
     "Terms and conditions",
 ];
 
-// One footer column. On mobile it's a collapsible section, on desktop it's always open.
-function FooterSection({ title, open, onToggle, children }) {
+function FooterSection({ title, open, onToggle, children }) { // Adds one section to the footer.
     return (
         <div className='border-b border-gray-300/70 md:border-0'>
             <button
@@ -40,14 +39,7 @@ function Footer() {
     const [news, setNews] = useState(false);
 
     const [email, setEmail] = useState("");
-    const [subscribed, setSubscribed] = useState(false);
-
-    const handleSubscribe = (e) => { // Demo only: no email is actually sent anywhere
-        e.preventDefault();
-        if (!email) return;
-        setSubscribed(true);
-        setEmail("");
-    };
+    const [subscribed, setSubscribed] = useState("");
 
     return (
         <footer className='mt-16 border-t border-gray-200 bg-gray-100'>
@@ -89,7 +81,7 @@ function Footer() {
                             Thanks for subscribing! (Demo store: no emails are sent.)
                         </p>
                     ) : (
-                        <form onSubmit={handleSubscribe} className='flex flex-col gap-2 sm:flex-row md:flex-col lg:flex-row'>
+                        <form className='flex flex-col gap-2 sm:flex-row md:flex-col lg:flex-row'>
                             <input
                                 type="email"
                                 required

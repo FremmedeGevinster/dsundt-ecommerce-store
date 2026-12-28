@@ -47,7 +47,7 @@ function Product({ object, handleFav, displayButton }) {
                         : <AiOutlineHeart className='text-gray-800' size={22} />}
                 </button>
 
-                {/* Dots showing which image is visible, click one to jump to that image */}
+                {/* Image "dots" function */}
                 {imageCount > 1 && (
                     <div className='absolute bottom-2 left-1/2 flex -translate-x-1/2'>
                         {object.images.map((_, index) => (

@@ -7,7 +7,6 @@ import { DBContext } from '../context/DataBaseContext';
 import Hero from "../pictures/newHeroMed.jpg"
 import HeroSmall from "../pictures/newHeroSma.jpg"
 
-// Category names shown on the page, and the "category" value the products use
 const CATEGORY_NAMES = [
   { name: "All Categories", value: "all", image: HeroSmall },
   { name: "Beauty", value: "beauty" },
@@ -16,7 +15,6 @@ const CATEGORY_NAMES = [
   { name: "Groceries", value: "groceries" },
 ];
 
-// Heading with a "View all" link on the right
 function SectionHeader({ title, onViewAll }) {
   return (
     <div className='mb-6 flex items-end justify-between gap-4'>

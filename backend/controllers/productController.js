@@ -2,12 +2,12 @@ const { db } = require("../config/firebase-config");
 
 let products = [];
 
-const loadProducts = async () => {
+const loadProducts = async () => { // Gets products from database
     const snapshot = await db.collection("products").get();
     products = snapshot.docs.map((doc) => doc.data()).sort((a, b) => a.id - b.id);
 };
 
-const fetchCurrentProducts = () => { // Fetches the current products from the BE (Just hardcoded for this project)
+const fetchCurrentProducts = () => { // Fetches the current products loaded in from database.
     return products;
 }
 
@@ -43,9 +43,9 @@ const reduceStock = async (orderId, items) => { // items: [{ id, quantity }]
     });
 };
 
-// ! Firestore upload
+// ! Product upload to firebase (Overwrites existing, creates new).
 
-// Turns a product from products2 into the shape stored in Firestore, keeping only what the shop uses
+// Turns a product into the shape stored in Firestore, keeping only what the shop uses
 const convertProduct = (product) => {
     const converted = {
         id: product.id,
@@ -63,7 +63,7 @@ const convertProduct = (product) => {
     return converted;
 }
 
-const seedProducts = async () => { // Uploads products2 to the Firestore "products" collection (overwrites existing products)
+const seedProducts = async () => { // Uploads "products" variable to the Firestore "products" collection (overwrites existing products)
     const { db } = require("../config/firebase-config");
     const batch = db.batch();
 
@@ -78,7 +78,6 @@ const seedProducts = async () => { // Uploads products2 to the Firestore "produc
 }
 
 // Only runs when this file is started directly with "node controllers/productController.js",
-// never when the server imports this file.
 if (require.main === module) {
     seedProducts()
         .then(() => process.exit(0))

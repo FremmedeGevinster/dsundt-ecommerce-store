@@ -1,6 +1,6 @@
 const { admin } = require("../config/firebase-config")
 
-const verifyToken = async (req, res, next) => {
+const verifyToken = async (req, res, next) => { // Verifies firebase token
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : null;
 

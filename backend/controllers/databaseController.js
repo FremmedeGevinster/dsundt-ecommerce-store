@@ -1,7 +1,5 @@
 const { db } = require("../config/firebase-config")
 
-// ! Real world scenario: would add more functions to add and fetch products from the BE, but not neccessary in this use case.
-
 const addOrder = async (inputData, orderId) => { // Adding order to the DB, automatic from successfull purchase.
     try {
         let data = {}
