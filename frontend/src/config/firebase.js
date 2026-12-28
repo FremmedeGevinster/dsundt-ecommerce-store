@@ -3,12 +3,12 @@ import { getAuth, GoogleAuthProvider} from "firebase/auth"
 import { getFirestore } from "firebase/firestore"
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCW92J9afwAC2ANBmcg-EDsTBPS7qWaV0Y",
-  authDomain: "testing-project-6c6c2.firebaseapp.com",
-  projectId: "testing-project-6c6c2",
-  storageBucket: "testing-project-6c6c2.appspot.com",
-  messagingSenderId: "64950433540",
-  appId: "1:64950433540:web:a1660d666edfbcfc990251"
+  apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
+  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.REACT_APP_FIREBASE_APP_ID,
 };
 
 const app = initializeApp(firebaseConfig);
