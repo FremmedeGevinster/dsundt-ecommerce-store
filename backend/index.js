@@ -1,38 +1,40 @@
+require("dotenv/config"); // load .env first, before any file that reads env variables
 const express = require('express');
 const cors = require('cors');
-const router = require('./routes/router.js');
 const bodyParser = require("body-parser");
+const router = require('./routes/router.js');
 const { loadProducts } = require('./controllers/productController.js');
-require("dotenv/config")
+const { rateLimit } = require("express-rate-limit");
 
 const app = express();
+
+app.set("trust proxy", 1);
 
 app.use("/webhook", bodyParser.raw({ type: 'application/json' }));
 app.use(bodyParser.json());
 
-const corsOptions = {
-    origin: 'http://localhost:3000',
-    credentials: true,
-}
+// Only own frontend may call this backend from a browser
+app.use(cors({ origin: process.env.CLIENT_URL }));
 
-app.use(cors(corsOptions));
+// Limit checkout attempts: at most 3 per minute from the same IP
+const checkoutLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    limit: 3,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: "Too many checkout attempts, please wait a minute and try again." },
+});
+app.use("/create-checkout-session", checkoutLimiter);
+
 app.use("/", router);
 
-app.use((err, req, res, next) => {
-    if (err.name === 'UnauthorizedError') {
-      res.status(401).json({ message: 'Unauthorized: Invalid or expired authentication "index.js"' });
-    } else {
-      next(err);
-    }
-  });
-
-const port = process.env.PORT
+const port = process.env.PORT || 4000;
 
 const start = async () => {
     try {
-        await loadProducts();   // load products from Firestore once, before accepting requests
+        await loadProducts(); // load products from Firestore once, before accepting requests
         app.listen(port, () => {
-            console.log("server is running on port " + port);
+            console.log("Server is running on port " + port);
         });
     } catch (error) {
         console.error("Failed to start server:", error);

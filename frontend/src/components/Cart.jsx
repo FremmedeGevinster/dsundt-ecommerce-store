@@ -17,7 +17,7 @@ function Cart() {
 
     // An error that isn't about one specific product (e.g. checkout failed), shown above the button
     const generalError = errorMessage && !errorMessage?.product
-        ? (errorMessage?.message || "Something went wrong. Please try again.")
+        ? (errorMessage?.message || errorMessage?.error || "Something went wrong. Please try again.")
         : "";
 
     // Empty cart

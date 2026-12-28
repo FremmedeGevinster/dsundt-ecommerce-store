@@ -51,7 +51,7 @@ export const CartContectProvider = ({ children }) => {
                 return
             }
             const token = await user.getIdToken();
-            fetch("http://localhost:4000/create-checkout-session", {
+            fetch(`${process.env.REACT_APP_API_URL}/create-checkout-session`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -71,7 +71,7 @@ export const CartContectProvider = ({ children }) => {
                 setError(e || "An unexpected error occurred.")
             });
         } else {
-            window.location = "http://localhost:3000/signin";
+            window.location = `/signin`;
         }
 
     }

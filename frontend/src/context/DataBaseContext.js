@@ -13,7 +13,7 @@ export const DBContextProvider = ({ children }) => {
     const [currentFavorites, setCurrentFavorites] = useState([]);
 
     const refreshProducts = async () => { // Updates products from Database.
-        const data = await fetchProductsBackend(); 
+        const data = await fetchProductsBackend();
         if (data) setProducts(data);
     };
 
@@ -34,7 +34,7 @@ export const DBContextProvider = ({ children }) => {
 
     const fetchProductsBackend = async () => { // Getting the product list that the backend has stored, includes stock.
         try {
-            const response = await fetch("http://localhost:4000/products", {
+            const response = await fetch(`${process.env.REACT_APP_API_URL}/products`, {
                 method: "get"
             });
             if (response.ok) { // If response, return the productlist.
@@ -53,7 +53,7 @@ export const DBContextProvider = ({ children }) => {
         if (!user) return [];
         try {
             const token = await user.getIdToken();
-            const response = await fetch(`http://localhost:4000/favoriteProducts`, {
+            const response = await fetch(`${process.env.REACT_APP_API_URL}/favoriteProducts`, {
                 method: "GET",
                 headers: {
                     "Authorization": "Bearer " + token,
@@ -78,17 +78,17 @@ export const DBContextProvider = ({ children }) => {
 
 
     const addProductFavorite = async (favoritesArray) => { // Add a product to favorites
-        if (!user) return;                                     
+        if (!user) return;
         try {
             const token = await user.getIdToken();             // Get the Firebase token
-            const response = await fetch("http://localhost:4000/addFavoriteProducts", { // Update the favorite products of the user on backend
+            const response = await fetch(`${process.env.REACT_APP_API_URL}/addFavoriteProducts`, { // Update the favorite products of the user on backend
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": "Bearer " + token,        // Sending user token
                 },
                 body: JSON.stringify({
-                    data: favoritesArray,                     
+                    data: favoritesArray,
                 })
             });
             if (response.ok) { // If successful, update the favorites for the user
@@ -130,7 +130,7 @@ export const DBContextProvider = ({ children }) => {
         if (!user) return null;
         try {
             const token = await user.getIdToken();
-            const response = await fetch(`http://localhost:4000/orders`, {
+            const response = await fetch(`${process.env.REACT_APP_API_URL}/orders`, {
                 method: "GET",
                 headers: {
                     "Authorization": "Bearer " + token,
@@ -146,7 +146,7 @@ export const DBContextProvider = ({ children }) => {
             }
         } catch (error) {
             console.error(`Error occured during fetching of orders: ${error}`)
-            return null;                                                
+            return null;
         }
     }
 
