@@ -50,12 +50,12 @@ export const CartContectProvider = ({ children }) => {
             if (cartItems.length === 0) {
                 return
             }
-            const token = await user.getIdToken();                
+            const token = await user.getIdToken();
             fetch("http://localhost:4000/create-checkout-session", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "Authorization": "Bearer " + token,           
+                    "Authorization": "Bearer " + token,
                 },
                 body: JSON.stringify({
                     items: cartItems
@@ -91,7 +91,7 @@ export const CartContectProvider = ({ children }) => {
 
     function addToCart(product) { // Adds the product to cart
         const foundItem = cart.find(item => item.id === product.id);
-        if (foundItem) { 
+        if (foundItem) {
             const updatedCart = cart.map(item => { // Loop current cart
                 if (item.id === product.id) { // Product already in cart
                     return { ...item, amount: foundItem.amount + 1 }
@@ -157,6 +157,15 @@ export const CartContectProvider = ({ children }) => {
         }
     }
 
+    const setCartProductAmount = (product, newAmount) => { // Sets an exact quantity for a product in the cart (at least 1)
+        const amount = Math.max(1, Math.floor(Number(newAmount) || 1));
+        const updatedCart = cart.map(item =>
+            item.id === product.id ? { ...item, amount } : item
+        );
+        setCart(updatedCart);
+        setCounter(updatedCart.reduce((sum, item) => sum + item.amount, 0)); // keep the navbar badge in sync
+    }
+
     const resetCart = () => { // Resets all aspects of cart
         setCart([]);
         setTotal(0);
@@ -164,7 +173,7 @@ export const CartContectProvider = ({ children }) => {
     }
 
     return (
-        <CartContext.Provider value={{ addToCart, removeFromCart, subtractFromCart, incrementCartProduct, total, counter, cart, payment, fetchCartItems, resetCart }}>
+        <CartContext.Provider value={{ addToCart, setCartProductAmount, removeFromCart, subtractFromCart, incrementCartProduct, total, counter, cart, payment, fetchCartItems, resetCart }}>
             {children}
         </CartContext.Provider>
     )

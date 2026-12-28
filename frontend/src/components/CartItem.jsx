@@ -7,12 +7,13 @@ import { RxCross2 } from "react-icons/rx";
 import { AiFillHeart, AiOutlineHeart } from "react-icons/ai"
 
 function CartItem({ product, error }) {
-  const { removeFromCart, subtractFromCart, incrementCartProduct } = useContext(CartContext);
+  const { removeFromCart, subtractFromCart, incrementCartProduct, setCartProductAmount } = useContext(CartContext);
   const { currentFavorites, addProductFavorite } = useContext(DBContext);
   const { user } = useContext(UserContext);
   const navigate = useNavigate();
 
   const [currentError, setCurrentError] = useState(error);
+  const [draftAmount, setDraftAmount] = useState(1);
 
   // Show a new stock error when the cart page gets one
   useEffect(() => {
@@ -25,6 +26,19 @@ function CartItem({ product, error }) {
       setCurrentError("");
     }
   }, [product.stock]);
+
+  useEffect(() => {
+    setDraftAmount(String(product.amount));
+  }, [product.amount]);
+
+  const commitAmount = () => {
+    const value = parseInt(draftAmount, 10);
+    if (!value || value < 1) {
+      setDraftAmount(String(product.amount)); // empty, 0 or invalid: go back to the current amount
+      return;
+    }
+    if (value !== product.amount) setCartProductAmount(product, value);
+  };
 
   const hasError = Boolean(currentError?.message);
   const isFav = (currentFavorites || []).map(String).includes(String(product.id));
@@ -106,11 +120,20 @@ function CartItem({ product, error }) {
           <div>
             <p className='mb-1 text-xs text-gray-500'>Quantity</p>
             <div className='flex select-none items-center overflow-hidden rounded-full border border-gray-300'>
-              <button type="button" onClick={() => {subtractFromCart(product); handleOutOfStock()}} aria-label="Decrease quantity" className={stepButton}>
+              <button type="button" onClick={() => { subtractFromCart(product); handleOutOfStock() }} aria-label="Decrease quantity" className={stepButton}>
                 −
               </button>
-              <span className='w-8 text-center text-sm font-medium'>{product.amount}</span>
-              <button type="button" onClick={() => incrementCartProduct(product)} aria-label="Increase quantity" className={stepButton}>
+              <input
+                type="number"
+                inputMode="numeric"
+                min="1"
+                value={draftAmount}
+                onChange={(e) => setDraftAmount(e.target.value)}
+                onBlur={commitAmount}
+                onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                aria-label="Quantity"
+                className='w-10 bg-transparent text-center text-sm font-medium outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+              />              <button type="button" onClick={() => incrementCartProduct(product)} aria-label="Increase quantity" className={stepButton}>
                 +
               </button>
             </div>

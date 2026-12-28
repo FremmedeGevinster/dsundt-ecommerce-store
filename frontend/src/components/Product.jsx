@@ -19,7 +19,7 @@ function Product({ object, handleFav, displayButton }) {
     }
 
     return (
-        <div className='group flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md'>
+        <div className='group flex h-full flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow duration-200 hover:shadow-md'>
 
             {/* Image */}
             <div className='relative aspect-square overflow-hidden bg-gray-100'>
