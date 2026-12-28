@@ -23,8 +23,6 @@ const checkAvailabilityOfOrder = async (req, res, next) => { // Middleware to ch
                 return res.status(400).json({ message: "No such item found while checking availability" });
             }
         }
-
-        console.log(`All items in availability`);
         next(); // Only call next() if all checks are passed
     } catch (error) {
         console.error("Availability check failed:", error);

@@ -18,7 +18,6 @@ export const CartContectProvider = ({ children }) => {
             const currentSaved = localStorage?.getItem(`cart ${user?.uid}`);
             if (currentSaved?.length > 0) { // If something exists from before, update cart
                 const data = JSON.parse(currentSaved);
-                console.log("setting data as: " + data);
                 setCart(data);
                 let counter = 0;
                 data?.forEach(item => {

@@ -1,4 +1,3 @@
-import Signup from "./components/Signup.jsx";
 import Signin from "./components/Signin.jsx";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import ProtectedRouter from "./components/ProtectedRouter.js";
@@ -22,7 +21,6 @@ function App() {
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/signin" element={<Signin />} />
-              <Route path="/signup" element={<Signup />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/product/:id" element={<ProductDetails />} />
               <Route path="/favorites" element={

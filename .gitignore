@@ -1,3 +1,14 @@
+# Dependencies
+node_modules/
+
+# Secrets
 .env
-/backend/config/serviceAccount.json
+.env.*
+!.env.example
+serviceAccount*.json
+
+# Mac
+.DS_Store
+
+# Personal notes
 ToDo.txt

@@ -35,8 +35,7 @@ function Orderconfirmation() {
     const [takingLong, setTakingLong] = useState(false);
     const handledOrder = useRef(false);
 
-    // Once the order is confirmed: empty the cart and reload products so stock is up to date (only once)
-    useEffect(() => {
+    useEffect(() => { // Empty cart and reload products after each purchase. Only updated on changed data.
         if (!data || handledOrder.current) return;
         handledOrder.current = true;
 
@@ -45,8 +44,7 @@ function Orderconfirmation() {
         refreshProducts?.();
     }, [data]);
 
-    // If the order hasn't arrived after 20 seconds, show a message instead of spinning forever
-    useEffect(() => {
+    useEffect(() => { // If no order fetched in 20 seconds, stop loading animation
         if (data) return;
         const timer = setTimeout(() => setTakingLong(true), 20000);
         return () => clearTimeout(timer);
@@ -67,7 +65,6 @@ function Orderconfirmation() {
                 const foundOrder = data[orderId];
 
                 if (foundOrder) {
-                    console.log("FOUND DATA");
                     setData(foundOrder);
                 }
             },
