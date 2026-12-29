@@ -39,7 +39,6 @@ function Footer() {
     const [news, setNews] = useState(false);
 
     const [email, setEmail] = useState("");
-    const [subscribed, setSubscribed] = useState("");
 
     return (
         <footer className='mt-16 border-t border-gray-200 bg-gray-100'>
@@ -76,24 +75,18 @@ function Footer() {
 
                 <FooterSection title="Newsletter" open={news} onToggle={() => setNews(!news)}>
                     <p className='mb-4 text-sm text-gray-600'>Subscribe to receive updates on new collections and products</p>
-                    {subscribed ? (
-                        <p className='rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700'>
-                            Thanks for subscribing! (Demo store: no emails are sent.)
-                        </p>
-                    ) : (
-                        <form className='flex flex-col gap-2 sm:flex-row md:flex-col lg:flex-row'>
-                            <input
-                                type="email"
-                                required
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="Enter your email"
-                                aria-label="Email address"
-                                className='h-11 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none transition focus:border-pmOran focus:ring-2 focus:ring-pmOran/20'
-                            />
-                            <button type="submit" className='button h-11'>Subscribe</button>
-                        </form>
-                    )}
+                    <form className='flex flex-col gap-2 sm:flex-row md:flex-col lg:flex-row'>
+                        <input
+                            type="email"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Enter your email"
+                            aria-label="Email address"
+                            className='h-11 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none transition focus:border-pmOran focus:ring-2 focus:ring-pmOran/20'
+                        />
+                        <button type="submit" className='button h-11'>Subscribe</button>
+                    </form>
                 </FooterSection>
             </div>
 

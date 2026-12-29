@@ -45,17 +45,17 @@ function Home() {
 
   // One tile per category, using its own picture or the first product's picture
   const categories = CATEGORY_NAMES.map((category) => {
-      if (category.image) return { name: category.name, image: category.image }; // entry has its own picture
+    if (category.image) return { name: category.name, image: category.image }; // entry has its own picture
 
-      const product = allProducts.find((p) => p?.category?.toLowerCase() === category.value);
-      return product ? { name: category.name, image: product.images?.[0] } : null;
-    })
+    const product = allProducts.find((p) => p?.category?.toLowerCase() === category.value);
+    return product ? { name: category.name, image: product.images?.[0] } : null;
+  })
     .filter(Boolean);
 
   return (
     <div className='px-4 sm:px-10'>
       <div className='mx-auto flex max-w-[1200px] flex-col gap-16 py-8 sm:gap-20 sm:py-10'>
-
+        {allProducts.length === 0 ? <p className='w-full flex justify-center font-bold text-xl'>Backend is waking up, please give it a minute!</p> : ""}
         {/* Hero */}
         <section className='grid grid-cols-1 overflow-hidden rounded-2xl bg-gray-100 md:grid-cols-2'>
           <div className='flex flex-col items-start justify-center gap-6 p-8 sm:p-12 lg:p-16'>

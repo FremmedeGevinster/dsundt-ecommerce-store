@@ -12,9 +12,15 @@ export const DBContextProvider = ({ children }) => {
     const [products, setProducts] = useState([]); // Current products in view;
     const [currentFavorites, setCurrentFavorites] = useState([]);
 
-    const refreshProducts = async () => { // Updates products from Database.
+    const refreshProducts = async (attempt = 1) => { // Updates products from Database, retries while the server wakes up
         const data = await fetchProductsBackend();
-        if (data) setProducts(data);
+        if (data) {
+            setProducts(data);
+            return;
+        }
+        if (attempt < 6) { // try up to 6 times, 15 s apart (about 75 s in total)
+            setTimeout(() => refreshProducts(attempt + 1), 15000);
+        }
     };
 
     useEffect(() => { // Fetch products from Backend on startup.
