@@ -7,8 +7,7 @@ const checkAvailabilityOfOrder = async (req, res, next) => { // Middleware to ch
         const currentProducts = fetchCurrentProducts(); // Gets the current products and their correct stock.
 
         for (const orderItem of requestItems) {
-            const currentProduct = currentProducts.find((item) => item.id === orderItem.id);
-
+            const currentProduct = currentProducts.find((item) => String(item.id) === String(orderItem.id));
             if (currentProduct) {
                 if (orderItem.amount > currentProduct.stock) { // Out of stock
                     return res.status(400).json({

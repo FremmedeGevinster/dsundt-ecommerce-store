@@ -66,8 +66,7 @@ export const CartContectProvider = ({ children }) => {
             }).then(({ url }) => {
                 window.location = url
             }).catch(e => {
-                console.log(e.message);
-                console.error(e.error)
+                console.error("Checkout failed:", e)
                 setError(e || "An unexpected error occurred.")
             });
         } else {
@@ -113,7 +112,7 @@ export const CartContectProvider = ({ children }) => {
             setCart(updatedCart);
             setCounter(counter - product.amount);
         } else {
-            console.log("No such items in cart!");
+            console.warn(`Cart: product ${product.id} is not in the cart`);
         }
     }
 
@@ -135,7 +134,7 @@ export const CartContectProvider = ({ children }) => {
             }
             setCounter(counter - 1);
         } else {
-            console.log("No such items in cart!");
+            console.warn(`Cart: product ${product.id} is not in the cart`);
         }
     }
 
@@ -153,7 +152,7 @@ export const CartContectProvider = ({ children }) => {
             setCart(updatedCart);
             setCounter(counter + 1);
         } else {
-            console.log("No such items in cart!");
+            console.warn(`Cart: product ${product.id} is not in the cart`);
         }
     }
 

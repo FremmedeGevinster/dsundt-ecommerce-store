@@ -29,7 +29,7 @@ router.post("/webhook", express.raw({ type: "application/json" }), async (req, r
     const signature = req.headers["stripe-signature"];
     event = stripe.webhooks.constructEvent(req.body, signature, endpointSecret);
   } catch (error) {
-    console.log(`Webhook signature verification failed`, error.message);
+    console.error(`Webhook signature verification failed`, error.message);
     return res.sendStatus(400);
   }
 

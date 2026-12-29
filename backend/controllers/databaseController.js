@@ -8,8 +8,8 @@ const addOrder = async (inputData, orderId) => { // Adding order to the DB, auto
         await orderRef.set(data, { merge: true });
         return "ok";
     } catch (error) {
-        console.log("Error updating orders: " + error);
-        return;
+        console.error("Error updating orders: " + error);
+        throw error;
     }
 }
 
@@ -33,10 +33,11 @@ const fetchOrders = async (userId) => { // Fetching orders of the user and retur
             const userData = userDoc.data();
             return JSON.stringify(userData);
         } else {
-            return null;
+            return JSON.stringify({});
         }
     } catch (error) {
-        console.log("Error fetching orders: " + error);
+        console.error("Error fetching orders: " + error);
+        return null;
     }
 }
 
@@ -45,16 +46,13 @@ const fetchFavorites = async (userId) => { // Fetches favorites of the user and 
         const favoritesRef = db.collection('favorites').doc(userId);
         const docSnap = await favoritesRef.get();
         if (docSnap.exists) {
-          const productIDs = docSnap.data();
-          return productIDs;
-        } else {
-            console.log("Error: Look at fetchfavorites in dbCon");
-            return;
+            return docSnap.data(); // { ProductIDs: [...] }
         }
-      } catch (error) {
+        return { ProductIDs: [] }; // no favorites yet: an empty list, not an error
+    } catch (error) {
         console.error("Error fetching favorites: " + error);
-        return;
-      }
+        return null; // something went wrong: the route sends an error response
+    }
 }
 
 module.exports = { addOrder, fetchOrders, fetchFavorites, updateFavorite }

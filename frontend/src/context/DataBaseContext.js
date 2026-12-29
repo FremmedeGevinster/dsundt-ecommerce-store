@@ -1,6 +1,4 @@
 import { createContext, useState, useEffect, useContext } from "react";
-import { auth } from "../config/firebase";
-import { onAuthStateChanged } from "firebase/auth"
 import { UserContext } from "./AuthContext";
 
 export const DBContext = createContext();
@@ -27,16 +25,13 @@ export const DBContextProvider = ({ children }) => {
         refreshProducts();
     }, []);
 
-    useEffect(() => { // On mount - fetch favorite products of user from backend.
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            if (currentUser?.uid) {
-                fetchFavoriteProducts();
-            }
-        });
-        return () => {
-            unsubscribe();
+        useEffect(() => { // Get the user's favorites from DB when the user is known
+        if (!user) {
+            setCurrentFavorites([]); // logged out (or not loaded yet), no favorites
+            return;
         }
-    }, []);
+        fetchFavoriteProducts();
+    }, [user]);
 
     const fetchProductsBackend = async () => { // Getting the product list that the backend has stored, includes stock.
         try {
@@ -50,8 +45,7 @@ export const DBContextProvider = ({ children }) => {
                 console.error("Error in fetching products from backend - DBCon");
             }
         } catch (error) {
-            console.error(error);
-            console.log("error in fetching all products from backend - DBCon");
+            console.error("Error fetching products from backend:",error);
         }
     }
 
@@ -72,7 +66,7 @@ export const DBContextProvider = ({ children }) => {
                 return productIDs.data; // { ProductIDs: ["1", "2", "3"]}
             } else {
                 const data = await response.json();
-                console.log(`Server error - fetching favorites: ${data.message}`);
+                console.error(`Server error - fetching favorites: ${data.message}`);
                 return [];
             }
         } catch (error) {
@@ -101,7 +95,7 @@ export const DBContextProvider = ({ children }) => {
                 setCurrentFavorites(favoritesArray);
             } else {
                 const data = await response.json();
-                console.log(`Server error - updating favorites: ${data.message}`);
+                console.error(`Server error - updating favorites: ${data.message}`);
             }
         } catch (error) {
             console.error("Error adding product ID to favorites:", error);
@@ -147,7 +141,7 @@ export const DBContextProvider = ({ children }) => {
                 return data.data;
             } else {
                 const data = await response.json();
-                console.log(`Order data failed: ${data.message}`);
+                console.error(`Order data failed: ${data.message}`);
                 return null;
             }
         } catch (error) {
@@ -155,14 +149,6 @@ export const DBContextProvider = ({ children }) => {
             return null;
         }
     }
-
-    useEffect(() => { // Get the user's favorites from DB when the user is known
-        if (!user) {
-            setCurrentFavorites([]); // logged out (or not loaded yet), no favorites
-            return;
-        }
-        fetchFavoriteProducts();
-    }, [user]);
 
     return (
         <DBContext.Provider value={{ products, refreshProducts, fetchFavoriteProducts, addProductFavorite, currentFavorites, fetchProductsSameCategory, fetchOrders }}>

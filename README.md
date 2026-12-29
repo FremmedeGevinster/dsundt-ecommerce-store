@@ -3,6 +3,7 @@
 A full-stack demo webshop with Google sign-in, favorites, a shopping cart with live stock checks, and Stripe payments confirmed by a webhook.
 
 **Live demo:** https://dsundt.netlify.app
+
 **On first load needs 1 minute loading time for backend server. Free plan puts backend to sleep after 15 minutes of inactivity**
 
 > **Test mode only.** No real money is charged. Pay with Stripe's test card `4242 4242 4242 4242`, any future expiry date and any CVC.
