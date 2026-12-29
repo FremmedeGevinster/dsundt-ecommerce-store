@@ -1,6 +1,7 @@
 const { db } = require("../config/firebase-config");
+const { uploadProducts } = require("../data/products");
 
-let products = [];
+let products = []; // products loaded from Firestore, used by the server
 
 const loadProducts = async () => { // Gets products from database
     const snapshot = await db.collection("products").get();
@@ -14,7 +15,7 @@ const fetchCurrentProducts = () => { // Fetches the current products loaded in f
 const checkAvailability  = (id) => { // Returns how many items are availible of a certain item (from its ID).
     try {
         const product = products.find((item) => { return item.id === id});
-        return product.amount;
+        return product.stock;
     } catch (error) {
         console.error("Error in checking availability. No such id: " + error);
         return 0;
@@ -63,18 +64,17 @@ const convertProduct = (product) => {
     return converted;
 }
 
-const seedProducts = async () => { // Uploads "products" variable to the Firestore "products" collection (overwrites existing products)
-    const { db } = require("../config/firebase-config");
+const seedProducts = async () => { // Uploads "uploadProducts" variable to the Firestore "products" collection (overwrites existing products)
     const batch = db.batch();
 
-    products.forEach((product) => {
+    uploadProducts.forEach((product) => {
         const converted = convertProduct(product);
         const ref = db.collection("products").doc(String(converted.id)); // document id = product id
         batch.set(ref, converted);
     });
 
     await batch.commit();
-    console.log(`Uploaded ${products.length} products to Firestore.`);
+    console.log(`Uploaded ${uploadProducts.length} products to Firestore.`);
 }
 
 // Only runs when this file is started directly with "node controllers/productController.js",
